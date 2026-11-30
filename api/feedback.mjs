@@ -69,7 +69,7 @@ export default async function handler(req, res) {
     }
 
     // If GITHUB_TOKEN is available, append event or dispatch webhook to repo
-    if (process.env.GITHUB_TOKEN && process.env.GITHUB_REPO) {
+    if (process.env.GITHUB_TOKEN && process.env.GITHUB_REPO && process.env.FEEDBACK_SECRET && req.headers.authorization === `Bearer ${process.env.FEEDBACK_SECRET}`) {
       try {
         await fetch(`https://api.github.com/repos/${process.env.GITHUB_REPO}/dispatches`, {
           method: 'POST',
