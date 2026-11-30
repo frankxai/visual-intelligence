@@ -6,7 +6,7 @@
   "authority": {
     "identity": "Proposed: once the founder accepts this file, a character exists for the estate only when it has a row here. Until then it is an index, not an authority.",
     "canon_text": "arcanea-ai-app/.arcanea/lore/CANON_LOCKED.md wins over this file for Arcanea names and bonds.",
-    "binaries": "starlight-dam: R2 bytes and the D1 catalogue, live at media.starlightintelligence.ai. A character is a D1 tag of kind \"character\" named with the id below; a family is a D1 collection.",
+    "binaries": "starlight-dam: R2 bytes, live at media.starlightintelligence.ai. A character is a catalogue tag of kind \"character\" named with the id below; a family is a collection. Whether that catalogue is D1 (live) or Supabase (accepted ruling architecture_media_fabric_v3) awaits a founder ruling.",
     "curation": "docs/character-canon/character-curation.v1.json keeps per-asset editorial decisions.",
     "projection": "The Figma product kit projects this file and is never a second source."
   },

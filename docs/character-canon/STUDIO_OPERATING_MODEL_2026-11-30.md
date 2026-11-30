@@ -11,7 +11,7 @@ Run the estate like one design studio with one record per layer:
 |---|---|---|
 | Who a character is | `docs/character-canon/cast-registry.v1.json` in this repo, reviewed in git, once the founder accepts it | a projection (Figma, sites, Supabase rows) |
 | Arcanea names and bonds | `arcanea-ai-app/.arcanea/lore/CANON_LOCKED.md` | read-only input to the registry |
-| Bytes and delivery | `starlight-dam` (R2 + D1 + Worker + MCP), live at `media.starlightintelligence.ai` | a client of its API |
+| Bytes and delivery | `starlight-dam` (R2 + Worker + MCP), live at `media.starlightintelligence.ai`; where its catalogue lives (D1 today, Supabase per the 22 Oct ruling) awaits a founder ruling | a client of its API |
 | Provenance, identity resolution, capture | VIS (this repo): resolver, sidecars, ChatGPT and Drive intake | the brain that writes into the DAM |
 | Editorial picks per asset | `character-curation.v1.json` | input to placement |
 | Visual tokens | `public/brand/identity.json` in starlightintelligence.ai, generated into `@starlight/materials` tokens | consumed, never retyped |
@@ -40,7 +40,7 @@ Run the estate like one design studio with one record per layer:
 ## Conflicts found
 
 1. **Two DAMs were started on the same day (28 Nov).** VIS PR 95 added a Supabase plus R2 catalogue (`vis_catalog_*`, `vis_character_profiles`, a transform route in `vis-media`). `starlight-dam` built an R2 plus D1 catalogue and is the one that is live. The VIS migration `20261128_vis_dam_layers.sql` is not applied to either Supabase project. Recommendation: keep `starlight-dam` as the only catalogue and delivery runtime; keep the VIS transform and metadata code as the reference it was ported from; do not apply the VIS DAM migration. Characters need no new table: a D1 tag of kind `character` named with the registry id, and a D1 collection per family.
-2. **Three media architectures disagree in writing.** `architecture_media_fabric_v3` (agentic-ops) puts metadata in Supabase; the DAM decision of 28 Nov puts it in D1; the Arcanea bible of August defaults to Vercel Blob plus Supabase. The live system is D1. Fabric v3 needs a dated amendment saying so.
+2. **The live DAM contradicts an accepted founder ruling.** `architecture_media_fabric_v3` (agentic-ops registry, accepted 22 Oct, from Frank's multi-cloud ruling) says Supabase/Postgres owns asset metadata, rights, provenance and approval state. The DAM decision of 28 Nov put that catalogue in D1, and D1 is what runs. The ruling allows an exception only with a measured cost, capability or delivery need, a named owner, a migration and rollback plan, and a duplicate-storage policy. So the recommendation in conflict 1 is a proposal for Frank to rule on, not an amendment an agent can make. Either Frank grants the exception for D1, or the DAM moves its catalogue to Supabase and keeps R2 and the Worker. The Arcanea bible of August (Vercel Blob plus Supabase) is a third, older position.
 3. **Brand visual DNA has a canon error.** `data/brand-visual-dna.json` lists Arcanea mascots as "10 Guardian avatars (Aiyami, Lumina, Nero, etc.)". Lumina and Nero are Academy Houses. The Guardians are Lyssandria, Leyla, Draconia, Maylinn, Alera, Lyria, Aiyami, Elara, Ino and Shinkami.
 4. **Name collisions.** Lumina is a House and a 2025 Luminor. Sophia, Aegis and Lyra sit in both the Queen council and the Academy faculty. Brio and the requested Biro are unresolved.
 5. **Approval is almost empty.** 8 of 8,393 VIS assets are approved and no character outside Mini Frank holds an approved identity. Nothing else may go public until the founder picks.
@@ -102,7 +102,7 @@ Keep for ourselves: the registry, the resolver, the review panel and the content
 | # | Action | Owner | Gate |
 |---|---|---|---|
 | 1 | Pick 4 to 6 public faces (recommended: Noble Machines plus Luma and Moss) and the Queen direction | Frank | founder decision |
-| 2 | Amend `architecture_media_fabric_v3`: D1 in starlight-dam is the catalogue | agent, agentic-ops PR | review |
+| 2 | Rule on the catalogue: grant a fabric v3 exception for D1, or move the DAM catalogue to Supabase | Frank, with the exception packet | founder ruling |
 | 3 | Fix the Guardian list in `brand-visual-dna.json` | agent, VIS PR | review |
 | 4 | Seed DAM tags and collections from this registry through the DAM API | agent | DAM write needs a human session flag |
 | 5 | V2 turnarounds for the 20 remaining specialists, one family per batch | cloud agent in the ChatGPT project | founder picks first |
