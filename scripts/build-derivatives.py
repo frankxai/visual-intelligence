@@ -78,21 +78,35 @@ def probe_dims(path):
 
 def render(src, dst, max_edge, quality):
     dst.parent.mkdir(parents=True, exist_ok=True)
-    vf = (f"scale='min({max_edge},iw)':-2:flags=lanczos")
+    # Fit inside a max_edge square, not just cap the width. A very tall image
+    # (long screenshot, infographic) keeps an enormous height when only the
+    # width is scaled, and libwebp refuses anything past 16383 px:
+    #   "Picture size is too large. Max is 16383x16383"
+    # force_original_aspect_ratio=decrease means neither edge can exceed the box.
+    vf = (f"scale='min(iw,{max_edge})':'min(ih,{max_edge})':"
+          f"force_original_aspect_ratio=decrease:flags=lanczos")
     p = subprocess.run(
         ["ffmpeg", "-y", "-v", "error", "-i", str(src), "-vf", vf,
          "-frames:v", "1", "-c:v", "libwebp", "-quality", str(quality), str(dst)],
-        capture_output=True, text=True, timeout=120)
+        capture_output=True, text=True, timeout=180)
     return p.returncode == 0, (p.stderr or "")[:200]
 
 
 def working_set(conn, limit):
-    """Assets with a live primary file that is a real image."""
+    """Assets with a live primary file that is a real image.
+
+    Excludes category='derivative'. Renditions are .webp, which is in IMAGE_EXT,
+    so without this filter the second run treats its own output as source and
+    renders renditions of renditions. Measured 2026-11-30: the first run made 925
+    renditions, the second found 1,226 sources and made 1,527 more. Left alone
+    that grows without bound.
+    """
     rows = conn.execute("""
         select a.asset_id, a.title, a.source_hash, l.absolute_path
         from asset a
         join asset_location l on l.asset_id = a.asset_id
         where l.is_primary = 1 and l.exists_now = 1 and l.absolute_path is not null
+          and (a.category is null or a.category != 'derivative')
         order by a.asset_id
     """).fetchall()
     out = []
