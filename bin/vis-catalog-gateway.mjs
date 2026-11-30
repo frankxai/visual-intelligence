@@ -21,7 +21,7 @@ const platform = config.platform ? { url:config.platform.url, identityProvider:c
 const localMembership = async ({ subject, requestedWorkspaceId }) => {
   // Refresh membership on every request so removing a subject revokes the next read.
   const latest = JSON.parse(fs.readFileSync(file,'utf8'))
-  const candidates = latest.workspaces.filter(w => registry.has(w.id) && w.subjects.includes(subject))
+  const candidates = (latest.workspaces || []).filter(w => registry.has(w.id) && w.subjects.includes(subject))
   return requestedWorkspaceId ? candidates.find(w => w.id === requestedWorkspaceId)?.id : candidates.length === 1 ? candidates[0].id : null
 }
 const authenticate = createCatalogJwtAuthenticator({ ...config.auth, resolveMembership: platform ? createSupabaseMembershipResolver(platform) : localMembership })
