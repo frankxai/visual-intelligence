@@ -4,7 +4,7 @@
   "status": "PROPOSAL",
   "author": "Claude Opus 5.5 in Claude Code, from a measured inventory of Drive, Figma, VIS and the FrankX and Arcanea repositories",
   "authority": {
-    "identity": "This file, reviewed in git. A character exists for the estate only when it has a row here.",
+    "identity": "Proposed: once the founder accepts this file, a character exists for the estate only when it has a row here. Until then it is an index, not an authority.",
     "canon_text": "arcanea-ai-app/.arcanea/lore/CANON_LOCKED.md wins over this file for Arcanea names and bonds.",
     "binaries": "starlight-dam: R2 bytes and the D1 catalogue, live at media.starlightintelligence.ai. A character is a D1 tag of kind \"character\" named with the id below; a family is a D1 collection.",
     "curation": "docs/character-canon/character-curation.v1.json keeps per-asset editorial decisions.",
@@ -111,7 +111,7 @@
     "luminors": {}
   },
   "character_package": {
-    "description": "Every approved character carries the same package so any surface can reuse it without prompting again.",
+    "description": "The package every approved character must carry so any surface can reuse it without prompting again. No character holds the full package yet.",
     "required": [
       {
         "file": "canon card",
@@ -201,7 +201,8 @@
         "likeness-sheet",
         "core-cast-sheet"
       ],
-      "notes": "The only real-person likeness in the estate. Never merge with the Queen or the crew."
+      "notes": "The only real-person likeness in the estate. Never merge with the Queen or the crew. Turnaround, expression sheet and silhouette test are still missing from its package.",
+      "approved_sha256": "9a7553c440c7bf5c7a1a88a039aa42112dddf295cb29a3a0d82afdda321d5b7f"
     },
     {
       "id": "starlight.house.nilo",

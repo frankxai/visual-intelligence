@@ -36,18 +36,38 @@ test('vendor guests can never be canon', () => {
   }
 });
 
-test('public-ready states never carry pending rights', () => {
+// Only these rights values clear a character for public use; anything else (pending, unknown, vendor) fails closed.
+const CLEARED_RIGHTS = new Set(['owned', 'founder-own-likeness']);
+
+test('public-ready states carry cleared rights', () => {
   for (const c of characters.filter((x) => ['approved-identity', 'canon-locked'].includes(x.state))) {
-    assert.doesNotMatch(c.rights, /pending/, `${c.id} is ${c.state} but rights are ${c.rights}`);
+    assert.ok(CLEARED_RIGHTS.has(c.rights), `${c.id} is ${c.state} but rights are ${c.rights}`);
   }
 });
 
-test('bonded references resolve and point back to the guardian', () => {
+test('an approved identity binds one asset digest', () => {
+  for (const c of characters.filter((x) => x.state === 'approved-identity')) {
+    assert.match(c.approved_sha256 ?? '', /^[0-9a-f]{64}$/, `${c.id} is approved without a sha256`);
+  }
+});
+
+// Pinned from arcanea-ai-app/.arcanea/lore/CANON_LOCKED.md, Tier 2. A change here needs a canon change first.
+const CANON_GATES = [
+  ['Lyssandria', 'Kaelith'], ['Leyla', 'Veloura'], ['Draconia', 'Draconis'], ['Maylinn', 'Laeylinn'], ['Alera', 'Otome'],
+  ['Lyria', 'Yumiko'], ['Aiyami', 'Sol'], ['Elara', 'Vaelith'], ['Ino', 'Kyuro'], ['Shinkami', 'Source'],
+];
+
+test('the ten Guardians and their Godbeasts match locked canon exactly', () => {
   const byId = new Map(characters.map((c) => [c.id, c]));
-  for (const c of characters.filter((x) => x.bonded)) {
-    const beast = byId.get(c.bonded);
-    assert.ok(beast, `${c.id} bonds to missing ${c.bonded}`);
-    assert.match(beast.role, new RegExp(c.name), `${beast.id} does not name ${c.name}`);
+  const guardians = characters.filter((c) => c.family === 'ten-guardians');
+  assert.equal(guardians.length, CANON_GATES.length);
+  for (const [god, beast] of CANON_GATES) {
+    const g = byId.get(`arcanea.guardian.${god.toLowerCase()}`);
+    assert.ok(g, `missing Guardian ${god}`);
+    assert.equal(g.bonded, `arcanea.godbeast.${beast.toLowerCase()}`, `${god} must bond to ${beast}`);
+    const b = byId.get(g.bonded);
+    assert.ok(b, `missing Godbeast ${beast}`);
+    assert.equal(b.name, beast);
   }
 });
 

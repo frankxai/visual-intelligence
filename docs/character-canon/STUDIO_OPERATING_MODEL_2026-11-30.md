@@ -9,7 +9,7 @@ Run the estate like one design studio with one record per layer:
 
 | Layer | One owner | Everything else is |
 |---|---|---|
-| Who a character is | `docs/character-canon/cast-registry.v1.json` in this repo, reviewed in git | a projection (Figma, sites, Supabase rows) |
+| Who a character is | `docs/character-canon/cast-registry.v1.json` in this repo, reviewed in git, once the founder accepts it | a projection (Figma, sites, Supabase rows) |
 | Arcanea names and bonds | `arcanea-ai-app/.arcanea/lore/CANON_LOCKED.md` | read-only input to the registry |
 | Bytes and delivery | `starlight-dam` (R2 + D1 + Worker + MCP), live at `media.starlightintelligence.ai` | a client of its API |
 | Provenance, identity resolution, capture | VIS (this repo): resolver, sidecars, ChatGPT and Drive intake | the brain that writes into the DAM |
@@ -48,9 +48,9 @@ Run the estate like one design studio with one record per layer:
 
 ## The character package
 
-Every approved character carries the same files, defined in `cast-registry.v1.json` under `character_package`: a canon card with identity DNA, a lossless master with its sha256, a six-view turnaround with material spheres, an expression sheet, a silhouette test at 128, 64 and 32 px, and a provenance sidecar. Five editions follow (role portrait, neutral avatar, habitat scene, working-action scene, material alternate). Every crop a site needs comes from the DAM's named transforms, never from re-prompting.
+Every approved character must carry the same files, defined in `cast-registry.v1.json` under `character_package`: a canon card with identity DNA, a lossless master with its sha256, a six-view turnaround with material spheres, an expression sheet, a silhouette test at 128, 64 and 32 px, and a provenance sidecar. Five editions follow (role portrait, neutral avatar, habitat scene, working-action scene, material alternate). Every crop a site needs comes from the DAM's named transforms, never from re-prompting.
 
-Ten specialists already have V2 turnarounds. The other twenty, the Queen and the Mini cast need them before they can be placed.
+No character holds the full package yet. Ten specialists have V2 turnarounds; Mini Frank, the one approved identity, still lacks a turnaround, expression sheet and silhouette test. The other twenty specialists, the Queen and the Mini cast need turnarounds before they can be placed.
 
 ## Pipelines
 
@@ -72,7 +72,7 @@ place     sites, books, products and social pull named transforms; a placement i
 
 Where each automation runs:
 
-- **Cloudflare Workflows** for the ingest and derivative chain: it sits next to R2 and D1, retries per step and costs nothing extra on the estate account.
+- **Cloudflare Workflows** for the ingest and derivative chain: it sits next to R2 and D1 and retries per step. Its cost on the estate plan is not yet measured.
 - **Workers AI** for the second-provider review panel and for tagging and captions, within the spend cap the founder set.
 - **n8n** only where a human-facing SaaS step is needed (Slack approval cards, Drive watches). It does not own state.
 - **Slack** receives one approval card per candidate: image, registry row and approve or reject buttons that write back through the DAM API. Approval stays human.
@@ -91,7 +91,7 @@ Supabase holds what users own and what money touches: profiles, worlds and `worl
 Sell, once each product passes its gate and a waitlist proves demand:
 
 - The character and material system as a kit: `@starlight/materials` free and open, a pro material pack, the character package template and prompt packets for builders who want a cast of their own.
-- The DAM's generation provenance as a product: no commercial DAM keeps prompt, model, seed and harness as a typed, queryable record.
+- The DAM's generation provenance as a product. The DAM's own landscape research of 30 November found no commercial DAM that keeps prompt, model, seed and harness as a typed, queryable record; that claim needs a fresh check before it goes on a public page.
 - Character-led learning: the specialists as guides in Academy and AI Architect Academy courses.
 - Books and art: Arcanea covers, chapter plates and character sheets in back matter.
 
