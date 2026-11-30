@@ -2,7 +2,7 @@
  * Cloudflare Artifacts versioned curation & catalog adapter for VIS.
  *
  * Bridges `visual-intelligence` with the 3 sovereign Cloudflare Artifacts
- * brand namespaces on Account 0b5c0d4435bdb220b9ed28efa0a98554:
+ * brand namespaces (configured via CLOUDFLARE_ACCOUNT_ID):
  *   - `Starlight`  (Starlight SIS, FrankX flagship & shared substrate)
  *   - `Arcanea`    (Arcanea realms, AnimeLegends & narrative IP)
  *   - `GenCreator` (GenCreator templates, funnels & Music IS packs)
@@ -21,7 +21,7 @@ import crypto from 'crypto'
 import { isPublishable } from '../storage-sync-engine.mjs'
 import { detectAssetBrand } from './upload-router.mjs'
 
-export const DEFAULT_CLOUDFLARE_ACCOUNT_ID = '0b5c0d4435bdb220b9ed28efa0a98554'
+export const DEFAULT_CLOUDFLARE_ACCOUNT_ID = process.env.CLOUDFLARE_ACCOUNT_ID || ''
 
 export const BRAND_TO_ARTIFACTS_NAMESPACE = {
   starlight: {
