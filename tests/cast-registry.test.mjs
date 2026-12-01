@@ -85,7 +85,13 @@ test('Guardians and Godbeasts are exactly the locked rows, nothing else claims t
   assert.deepEqual(claimsGuardian.map((c) => c.family), Array(CANON_GATES.length).fill('ten-guardians'));
   const beasts = characters.filter((c) => c.id.startsWith('arcanea.godbeast.'));
   assert.equal(beasts.length, CANON_GATES.length);
-  for (const b of beasts) assert.equal(b.state, 'canon-locked', b.id);
+  for (const [god, beast] of CANON_GATES) {
+    const b = beasts.find((x) => x.name === beast);
+    assert.ok(b, `missing Godbeast ${beast}`);
+    assert.equal(b.state, 'canon-locked', b.id);
+    assert.equal(b.family, 'godbeasts', `${beast} must sit in godbeasts`);
+    assert.ok(b.role.includes(`bonded to ${god}`), `${beast} role must name its Guardian ${god}`);
+  }
   for (const house of ['lumina', 'nero']) {
     assert.ok(!characters.some((c) => c.id === `arcanea.guardian.${house}`), `${house} is a House, not a Guardian`);
   }
@@ -121,7 +127,7 @@ test('every family used by a character is declared', () => {
 test('the public file leaks no private locators', () => {
   const forbidden = [
     /drive\.google\.com/i, /docs\.google\.com/i, /chatgpt\.com/i, /notion\.(so|com)/i,
-    /[A-Za-z]:\\/, /\/Users\//,
+    /[A-Za-z]:[\\/]/, /\/Users\//, /\/home\/[a-z]/i,
     // Opaque storage ids (Drive, Notion) mix upper case and digits; readable kebab labels do not.
     /\b(?=[0-9A-Za-z_-]*\d)(?=[0-9A-Za-z_-]*[A-Z])[0-9A-Za-z_-]{25,}\b/,
   ];
