@@ -80,7 +80,21 @@ test('the ten Guardians and their Godbeasts match locked canon exactly', () => {
 });
 
 // Pinned so deleting a specialist or a vendor guest cannot pass silently; change these with the registry and the model doc together.
+test('Guardians and Godbeasts are exactly the locked rows, nothing else claims the role', () => {
+  const claimsGuardian = characters.filter((c) => /guardian/i.test(c.role) || c.id.startsWith('arcanea.guardian.'));
+  assert.deepEqual(claimsGuardian.map((c) => c.family), Array(CANON_GATES.length).fill('ten-guardians'));
+  const beasts = characters.filter((c) => c.id.startsWith('arcanea.godbeast.'));
+  assert.equal(beasts.length, CANON_GATES.length);
+  for (const b of beasts) assert.equal(b.state, 'canon-locked', b.id);
+  for (const house of ['lumina', 'nero']) {
+    assert.ok(!characters.some((c) => c.id === `arcanea.guardian.${house}`), `${house} is a House, not a Guardian`);
+  }
+});
+
 test('registry totals match the operating model', () => {
+  const codes = characters.filter((c) => c.code).map((c) => c.code).sort();
+  assert.deepEqual(codes, Array.from({ length: 30 }, (_, i) => `SL-C${String(i + 1).padStart(3, '0')}`));
+  assert.ok(characters.filter((c) => c.code).every((c) => c.id.startsWith('starlight.specialist.')));
   assert.equal(characters.length, 71);
   assert.equal(characters.filter((c) => c.code).length, 30);
   assert.equal(characters.filter((c) => c.kind === 'vendor-guest').length, 3);
@@ -91,7 +105,9 @@ test('every source is a surface:label locator from an allowed surface', () => {
   for (const c of characters) {
     for (const s of c.sources) {
       assert.equal(typeof s, 'string', `${c.id} has a non-string source`);
-      assert.match(s, /^(drive|figma|repo|vis):[^\s/\\][^\s\\]*$/, `${c.id} has a malformed source ${s}`);
+      assert.match(s, /^(drive|figma|repo|vis):[^\s:/\\][^\s\\]*$/, `${c.id} has a malformed source ${s}`);
+      // A Figma node id such as 78:98 legitimately holds one colon; a URL scheme or a drive letter never does.
+      assert.doesNotMatch(s, /\/\/|\.\.|^[a-z]+:[A-Za-z]:|:\/\//, `${c.id} source looks like a URL, drive path or traversal: ${s}`);
     }
   }
 });
