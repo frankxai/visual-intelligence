@@ -28,7 +28,6 @@ async function request(path, options) {
   }
   return r.json()
 }
-}
 function message(text) {
   q('status').textContent = text
 }
