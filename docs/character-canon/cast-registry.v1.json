@@ -11,7 +11,7 @@
     "projection": "The Figma product kit projects this file and is never a second source."
   },
   "rules": [
-    "State and rights fail closed: nothing goes public until state is approved-identity or canon-locked and rights is not pending.",
+    "State and rights fail closed: nothing goes public until state is approved-identity or canon-locked and rights is owned or founder-own-likeness. Pending, unknown and vendor-owned rights never clear.",
     "An approval binds one asset sha256, not a name.",
     "Vendor guests and third-party reference catalogues never enter brand canon.",
     "Private Drive file ids, chat URLs and workstation paths stay out of this public file; sources use surface:label locators that the private source map resolves."

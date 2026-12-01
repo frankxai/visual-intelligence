@@ -61,13 +61,38 @@ test('the ten Guardians and their Godbeasts match locked canon exactly', () => {
   const byId = new Map(characters.map((c) => [c.id, c]));
   const guardians = characters.filter((c) => c.family === 'ten-guardians');
   assert.equal(guardians.length, CANON_GATES.length);
+  assert.deepEqual(
+    guardians.map((c) => c.name).sort(),
+    CANON_GATES.map(([god]) => god).sort(),
+    'the ten-guardians family must hold exactly the ten locked Guardians',
+  );
   for (const [god, beast] of CANON_GATES) {
     const g = byId.get(`arcanea.guardian.${god.toLowerCase()}`);
     assert.ok(g, `missing Guardian ${god}`);
+    assert.equal(g.name, god, `${g.id} carries the wrong name`);
+    assert.equal(g.family, 'ten-guardians', `${god} must sit in ten-guardians`);
+    assert.equal(g.state, 'canon-locked', `${god} must be canon-locked`);
     assert.equal(g.bonded, `arcanea.godbeast.${beast.toLowerCase()}`, `${god} must bond to ${beast}`);
     const b = byId.get(g.bonded);
     assert.ok(b, `missing Godbeast ${beast}`);
     assert.equal(b.name, beast);
+  }
+});
+
+// Pinned so deleting a specialist or a vendor guest cannot pass silently; change these with the registry and the model doc together.
+test('registry totals match the operating model', () => {
+  assert.equal(characters.length, 71);
+  assert.equal(characters.filter((c) => c.code).length, 30);
+  assert.equal(characters.filter((c) => c.kind === 'vendor-guest').length, 3);
+  assert.equal(characters.filter((c) => c.state === 'approved-identity').length, 1);
+});
+
+test('every source is a surface:label locator from an allowed surface', () => {
+  for (const c of characters) {
+    for (const s of c.sources) {
+      assert.equal(typeof s, 'string', `${c.id} has a non-string source`);
+      assert.match(s, /^(drive|figma|repo|vis):[^\s/\\][^\s\\]*$/, `${c.id} has a malformed source ${s}`);
+    }
   }
 });
 
