@@ -38,7 +38,7 @@ export function queryAssetsForStorage(db, options = {}) {
       (SELECT COUNT(*) FROM asset_usage u WHERE u.asset_id = a.asset_id) as usage_count,
       (SELECT custom_tags_json FROM asset_annotation ann WHERE ann.asset_id = a.asset_id) as custom_tags_json
     FROM asset a
-    LEFT JOIN asset_version v ON v.asset_id = a.asset_id AND v.version_id = a.current_version_id
+    LEFT JOIN asset_version v ON v.asset_id = a.asset_id
     WHERE 1=1
   `
   const params = []
