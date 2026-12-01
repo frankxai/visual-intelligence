@@ -97,7 +97,21 @@ test('Guardians and Godbeasts are exactly the locked rows, nothing else claims t
   }
 });
 
+test('vendor guests are exactly the three known ids and every vendor id is a guest', () => {
+  const vendorIds = characters.filter((c) => c.id.startsWith('vendor.')).map((c) => c.id).sort();
+  assert.deepEqual(vendorIds, ['vendor.anthropic.clawd', 'vendor.github.mona', 'vendor.openai.codex-pets']);
+  for (const c of characters.filter((x) => x.id.startsWith('vendor.'))) assert.equal(c.kind, 'vendor-guest', c.id);
+});
+
+test('Guardian and Godbeast roles and family sizes are pinned', () => {
+  for (const c of characters.filter((x) => x.id.startsWith('arcanea.guardian.'))) assert.match(c.role, /^Guardian of /, c.id);
+  assert.equal(characters.filter((c) => c.family === 'godbeasts').length, CANON_GATES.length);
+  for (const c of characters.filter((x) => x.family === 'godbeasts')) assert.ok(c.id.startsWith('arcanea.godbeast.'), c.id);
+});
+
 test('registry totals match the operating model', () => {
+  assert.deepEqual(characters.filter((c) => c.state === 'approved-identity').map((c) => c.id), ['starlight.house.mini-frank']);
+  assert.equal(characters.filter((c) => (c.formats_present ?? []).includes('turnaround-v2')).length, 10);
   const codes = characters.filter((c) => c.code).map((c) => c.code).sort();
   assert.deepEqual(codes, Array.from({ length: 30 }, (_, i) => `SL-C${String(i + 1).padStart(3, '0')}`));
   assert.ok(characters.filter((c) => c.code).every((c) => c.id.startsWith('starlight.specialist.')));
@@ -113,7 +127,7 @@ test('every source is a surface:label locator from an allowed surface', () => {
       assert.equal(typeof s, 'string', `${c.id} has a non-string source`);
       assert.match(s, /^(drive|figma|repo|vis):[^\s:/\\][^\s\\]*$/, `${c.id} has a malformed source ${s}`);
       // A Figma node id such as 78:98 legitimately holds one colon; a URL scheme or a drive letter never does.
-      assert.doesNotMatch(s, /\/\/|\.\.|^[a-z]+:[A-Za-z]:|:\/\//, `${c.id} source looks like a URL, drive path or traversal: ${s}`);
+      assert.doesNotMatch(s, /\/\/|\.\.|^[a-z]+:[A-Za-z]:|:\/\/|^[a-z]+:~/, `${c.id} source looks like a URL, drive path or traversal: ${s}`);
     }
   }
 });
@@ -127,7 +141,7 @@ test('every family used by a character is declared', () => {
 test('the public file leaks no private locators', () => {
   const forbidden = [
     /drive\.google\.com/i, /docs\.google\.com/i, /chatgpt\.com/i, /notion\.(so|com)/i,
-    /[A-Za-z]:[\\/]/, /\/Users\//, /\/home\/[a-z]/i,
+    /[A-Za-z]:[\\/]/, /\/Users\//, /\/home\/[a-z]/i, /(^|[\s":])~[\\/]/,
     // Opaque storage ids (Drive, Notion) mix upper case and digits; readable kebab labels do not.
     /\b(?=[0-9A-Za-z_-]*\d)(?=[0-9A-Za-z_-]*[A-Z])[0-9A-Za-z_-]{25,}\b/,
   ];
