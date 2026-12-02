@@ -1,0 +1,1505 @@
+{
+  "schema_version": "starlight.cast-registry.v1",
+  "as_of": "2026-11-30",
+  "status": "PROPOSAL",
+  "author": "Claude Opus 5.5 in Claude Code, from a measured inventory of Drive, Figma, VIS and the FrankX and Arcanea repositories",
+  "authority": {
+    "identity": "Proposed: once the founder accepts this file, a character exists for the estate only when it has a row here. Until then it is an index, not an authority.",
+    "canon_text": "arcanea-ai-app/.arcanea/lore/CANON_LOCKED.md wins over this file for Arcanea names and bonds.",
+    "binaries": "starlight-dam: R2 bytes, live at media.starlightintelligence.ai. A character is a catalogue tag of kind \"character\" named with the id below; a family is a collection. Whether that catalogue is D1 (live) or Supabase (accepted ruling architecture_media_fabric_v3) awaits a founder ruling.",
+    "curation": "docs/character-canon/character-curation.v1.json keeps per-asset editorial decisions.",
+    "projection": "The Figma product kit projects this file and is never a second source."
+  },
+  "rules": [
+    "State and rights fail closed: nothing goes public until state is approved-identity or canon-locked and rights is owned or founder-own-likeness. Pending, unknown and vendor-owned rights never clear.",
+    "An approval binds one asset sha256, not a name.",
+    "Vendor guests and third-party reference catalogues never enter brand canon.",
+    "Private Drive file ids, chat URLs and workstation paths stay out of this public file; sources use surface:label locators that the private source map resolves."
+  ],
+  "enums": {
+    "kind": [
+      "owned-original",
+      "founder-likeness",
+      "canon-locked-ip",
+      "vendor-guest"
+    ],
+    "state": [
+      "concept",
+      "proposal",
+      "documented",
+      "candidate",
+      "approved-identity",
+      "canon-locked",
+      "legacy",
+      "legacy-unreviewed",
+      "excluded-from-canon",
+      "rejected"
+    ]
+  },
+  "families": {
+    "noble-machines": {
+      "board": "SL-B001",
+      "materials": [
+        "ivory porcelain",
+        "champagne bronze",
+        "sapphire glass",
+        "oxblood enamel",
+        "travertine"
+      ],
+      "leads_on": [
+        "frankx.ai",
+        "starlightintelligence.ai",
+        "AI Architect Academy"
+      ]
+    },
+    "living-glasshouse": {
+      "board": "SL-B002",
+      "materials": [
+        "celadon speckled ceramic",
+        "cork",
+        "fern",
+        "rose glaze",
+        "ash wood",
+        "linen"
+      ],
+      "leads_on": [
+        "memory and second-brain products",
+        "Starlight Academy",
+        "design packs"
+      ]
+    },
+    "prismatic-tide": {
+      "board": "SL-B003",
+      "materials": [
+        "opalescent glass",
+        "coral silicone",
+        "brushed titanium",
+        "emerald glass",
+        "amber chambers",
+        "wet basalt"
+      ],
+      "leads_on": [
+        "learning and evaluation",
+        "bluelife.org"
+      ]
+    },
+    "paper-atelier": {
+      "materials": [
+        "ivory cotton paper",
+        "vermilion lacquer",
+        "indigo velvet"
+      ],
+      "leads_on": [
+        "books",
+        "FrankX music"
+      ]
+    },
+    "soft-workshop": {},
+    "volcanic-studio": {},
+    "winter-laboratory": {},
+    "ten-guardians": {
+      "leads_on": [
+        "arcanea.ai"
+      ]
+    },
+    "godbeasts": {
+      "leads_on": [
+        "arcanea.ai"
+      ]
+    },
+    "antagonists": {},
+    "luminors": {}
+  },
+  "character_package": {
+    "description": "The package every approved character must carry so any surface can reuse it without prompting again. No character holds the full package yet.",
+    "required": [
+      {
+        "file": "canon card",
+        "format": "a row here plus identity DNA: silhouette keys, materials, palette tokens and a never-list"
+      },
+      {
+        "file": "master",
+        "format": "lossless PNG, original bytes, sha256 recorded, stored once under R2 masters/"
+      },
+      {
+        "file": "turnaround",
+        "format": "six views plus material spheres, 3:2, neutral ground"
+      },
+      {
+        "file": "expression sheet",
+        "format": "five expressions minimum"
+      },
+      {
+        "file": "silhouette test",
+        "format": "grayscale at 128, 64 and 32 px"
+      },
+      {
+        "file": "prompt packet and provenance",
+        "format": "<image>.vis.provenance.json beside every image and a ledger row"
+      }
+    ],
+    "editions": [
+      "role portrait",
+      "neutral avatar",
+      "habitat scene",
+      "working-action scene",
+      "material alternate"
+    ],
+    "optional": [
+      "desk pet sheet: 8 x 11 grid of 192 x 208 cells, transparent",
+      "motion loop",
+      "3D model"
+    ],
+    "derivatives_via_dam_transforms": [
+      "og 1200x630",
+      "hero 16:9",
+      "avatar 1:1",
+      "square 1080",
+      "story 1080x1920",
+      "gate card 4:5",
+      "book cover 2:3"
+    ]
+  },
+  "characters": [
+    {
+      "id": "starlight.house.queen",
+      "name": "The Starlight Queen",
+      "house": "starlight-house",
+      "role": "Portfolio conductor who hands the decision back to the human",
+      "kind": "owned-original",
+      "state": "candidate",
+      "rights": "owned-pending-founder-selection",
+      "brands": [
+        "starlightintelligence.ai"
+      ],
+      "sources": [
+        "drive:queen-final-v3",
+        "figma:conductor-folios"
+      ],
+      "formats_present": [
+        "dna-sheet-v0.3",
+        "desk-pet-128-64-32"
+      ],
+      "notes": "Three embodiment directions open: human, living porcelain, masked automaton. Sophia, Aegis and Lyra appear in both the Queen council and the Academy faculty; resolve before naming."
+    },
+    {
+      "id": "starlight.house.mini-frank",
+      "name": "Mini Frank",
+      "house": "starlight-house",
+      "role": "Founder and editorial host",
+      "kind": "founder-likeness",
+      "state": "approved-identity",
+      "rights": "founder-own-likeness",
+      "brands": [
+        "frankx.ai"
+      ],
+      "sources": [
+        "drive:mini-frank-canonical-likeness",
+        "figma:product-kit/78:98"
+      ],
+      "formats_present": [
+        "likeness-sheet",
+        "core-cast-sheet"
+      ],
+      "notes": "The only real-person likeness in the estate. Never merge with the Queen or the crew. Turnaround, expression sheet and silhouette test are still missing from its package.",
+      "approved_sha256": "9a7553c440c7bf5c7a1a88a039aa42112dddf295cb29a3a0d82afdda321d5b7f"
+    },
+    {
+      "id": "starlight.house.nilo",
+      "name": "Nilo",
+      "house": "starlight-house",
+      "role": "Mini cast crew member",
+      "kind": "owned-original",
+      "state": "documented",
+      "rights": "owned-pending-founder-selection",
+      "brands": [
+        "frankx.ai"
+      ],
+      "sources": [
+        "drive:mini-frank-core-cast"
+      ],
+      "formats_present": [
+        "core-cast-sheet"
+      ],
+      "notes": "The sheet does not label which robot is Nilo, Brio or Riff."
+    },
+    {
+      "id": "starlight.house.brio",
+      "name": "Brio",
+      "house": "starlight-house",
+      "role": "Mini cast crew member",
+      "kind": "owned-original",
+      "state": "documented",
+      "rights": "owned-pending-founder-selection",
+      "brands": [
+        "frankx.ai"
+      ],
+      "sources": [
+        "drive:mini-frank-core-cast"
+      ],
+      "formats_present": [
+        "core-cast-sheet"
+      ],
+      "notes": "Kept separate from the requested spelling Biro until the founder rules."
+    },
+    {
+      "id": "starlight.house.riff",
+      "name": "Riff",
+      "house": "starlight-house",
+      "role": "Mini cast crew member",
+      "kind": "owned-original",
+      "state": "documented",
+      "rights": "owned-pending-founder-selection",
+      "brands": [
+        "frankx.ai"
+      ],
+      "sources": [
+        "drive:mini-frank-core-cast"
+      ],
+      "formats_present": [
+        "core-cast-sheet"
+      ],
+      "notes": "The red crustacean on the core-cast sheet needs a confusion check against Anthropic Clawd before public use."
+    },
+    {
+      "id": "frankx.omega.frank",
+      "name": "Frank Omega",
+      "house": "starlight-house",
+      "role": "Earlier FrankX founder avatar lineage",
+      "kind": "founder-likeness",
+      "state": "legacy",
+      "rights": "founder-own-likeness",
+      "brands": [
+        "frankx.ai"
+      ],
+      "sources": [
+        "repo:FrankX/public/images/mascot"
+      ],
+      "formats_present": [
+        "hero",
+        "chibi",
+        "chill",
+        "pixar"
+      ],
+      "notes": "Superseded as editorial host by Mini Frank; keep for archive and continuity checks."
+    },
+    {
+      "id": "frankx.axi",
+      "name": "Axi",
+      "house": "starlight-house",
+      "role": "Earlier FrankX guide mascot",
+      "kind": "owned-original",
+      "state": "legacy",
+      "rights": "owned",
+      "brands": [
+        "frankx.ai"
+      ],
+      "sources": [
+        "repo:FrankX/public/images/mascot"
+      ],
+      "formats_present": [
+        "v1-v5 incl. three poses"
+      ]
+    },
+    {
+      "id": "frankx.omega.ana",
+      "name": "Ana Omega",
+      "house": "starlight-house",
+      "role": "Earlier FrankX second lead",
+      "kind": "owned-original",
+      "state": "legacy",
+      "rights": "owned",
+      "brands": [
+        "frankx.ai"
+      ],
+      "sources": [
+        "repo:FrankX/public/images/mascot"
+      ],
+      "formats_present": [
+        "hero",
+        "portrait"
+      ]
+    },
+    {
+      "id": "starlight.house.pip",
+      "name": "Pip",
+      "house": "starlight-house",
+      "role": "Concept art only",
+      "kind": "owned-original",
+      "state": "concept",
+      "rights": "owned-pending-founder-selection",
+      "brands": [],
+      "sources": [
+        "figma:product-kit/2:4"
+      ],
+      "formats_present": [],
+      "notes": "Do not substitute for the canonical cast."
+    },
+    {
+      "id": "starlight.house.rook",
+      "name": "Rook",
+      "house": "starlight-house",
+      "role": "Concept art only",
+      "kind": "owned-original",
+      "state": "concept",
+      "rights": "owned-pending-founder-selection",
+      "brands": [],
+      "sources": [
+        "figma:product-kit/2:4"
+      ],
+      "formats_present": []
+    },
+    {
+      "id": "starlight.house.vela",
+      "name": "Vela",
+      "house": "starlight-house",
+      "role": "Concept art only",
+      "kind": "owned-original",
+      "state": "concept",
+      "rights": "owned-pending-founder-selection",
+      "brands": [],
+      "sources": [
+        "figma:product-kit/2:4"
+      ],
+      "formats_present": []
+    },
+    {
+      "id": "starlight.specialist.aurel",
+      "code": "SL-C001",
+      "name": "Aurel",
+      "house": "starlight-collective",
+      "family": "noble-machines",
+      "team": null,
+      "role": "Mission producer",
+      "kind": "owned-original",
+      "state": "proposal",
+      "rights": "owned-pending-founder-selection",
+      "brands": [],
+      "sources": [
+        "drive:starlight-character-atlas-2026-10-29",
+        "figma:product-kit/source-09-original-archive"
+      ],
+      "formats_present": [
+        "board-or-original",
+        "turnaround-v2",
+        "explainer-v2"
+      ]
+    },
+    {
+      "id": "starlight.specialist.ibis",
+      "code": "SL-C002",
+      "name": "Ibis",
+      "house": "starlight-collective",
+      "family": "noble-machines",
+      "team": null,
+      "role": "Quality and security reviewer",
+      "kind": "owned-original",
+      "state": "proposal",
+      "rights": "owned-pending-founder-selection",
+      "brands": [],
+      "sources": [
+        "drive:starlight-character-atlas-2026-10-29",
+        "figma:product-kit/source-09-original-archive"
+      ],
+      "formats_present": [
+        "board-or-original",
+        "turnaround-v2",
+        "explainer-v2"
+      ]
+    },
+    {
+      "id": "starlight.specialist.tor",
+      "code": "SL-C003",
+      "name": "Tor",
+      "house": "starlight-collective",
+      "family": "noble-machines",
+      "team": null,
+      "role": "Systems architect",
+      "kind": "owned-original",
+      "state": "proposal",
+      "rights": "owned-pending-founder-selection",
+      "brands": [],
+      "sources": [
+        "drive:starlight-character-atlas-2026-10-29",
+        "figma:product-kit/source-09-original-archive"
+      ],
+      "formats_present": [
+        "board-or-original",
+        "turnaround-v2",
+        "explainer-v2"
+      ]
+    },
+    {
+      "id": "starlight.specialist.sable",
+      "code": "SL-C004",
+      "name": "Sable",
+      "house": "starlight-collective",
+      "family": "noble-machines",
+      "team": "source-observatory",
+      "role": "Research librarian",
+      "kind": "owned-original",
+      "state": "proposal",
+      "rights": "owned-pending-founder-selection",
+      "brands": [],
+      "sources": [
+        "drive:starlight-character-atlas-2026-10-29",
+        "figma:product-kit/source-09-original-archive"
+      ],
+      "formats_present": [
+        "board-or-original",
+        "turnaround-v2",
+        "explainer-v2"
+      ]
+    },
+    {
+      "id": "starlight.specialist.moss",
+      "code": "SL-C005",
+      "name": "Moss",
+      "house": "starlight-collective",
+      "family": "living-glasshouse",
+      "team": "memory-garden",
+      "role": "Knowledge curator",
+      "kind": "owned-original",
+      "state": "proposal",
+      "rights": "owned-pending-founder-selection",
+      "brands": [],
+      "sources": [
+        "drive:starlight-character-atlas-2026-10-29",
+        "figma:product-kit/source-09-original-archive"
+      ],
+      "formats_present": [
+        "board-or-original",
+        "turnaround-v2",
+        "explainer-v2"
+      ]
+    },
+    {
+      "id": "starlight.specialist.luma",
+      "code": "SL-C006",
+      "name": "Luma",
+      "house": "starlight-collective",
+      "family": "living-glasshouse",
+      "team": "botanical-atelier",
+      "role": "Brand and interaction designer",
+      "kind": "owned-original",
+      "state": "proposal",
+      "rights": "owned-pending-founder-selection",
+      "brands": [],
+      "sources": [
+        "drive:starlight-character-atlas-2026-10-29",
+        "figma:product-kit/source-09-original-archive"
+      ],
+      "formats_present": [
+        "board-or-original",
+        "turnaround-v2",
+        "explainer-v2"
+      ]
+    },
+    {
+      "id": "starlight.specialist.morel",
+      "code": "SL-C007",
+      "name": "Morel",
+      "house": "starlight-collective",
+      "family": "living-glasshouse",
+      "team": "paper-mycelium",
+      "role": "Personal knowledge organizer",
+      "kind": "owned-original",
+      "state": "proposal",
+      "rights": "owned-pending-founder-selection",
+      "brands": [],
+      "sources": [
+        "drive:starlight-character-atlas-2026-10-29",
+        "figma:product-kit/source-09-original-archive"
+      ],
+      "formats_present": [
+        "board-or-original",
+        "turnaround-v2",
+        "explainer-v2"
+      ]
+    },
+    {
+      "id": "starlight.specialist.cedar",
+      "code": "SL-C008",
+      "name": "Cedar",
+      "house": "starlight-collective",
+      "family": "living-glasshouse",
+      "team": null,
+      "role": "Knowledge and expertise strategist",
+      "kind": "owned-original",
+      "state": "proposal",
+      "rights": "owned-pending-founder-selection",
+      "brands": [],
+      "sources": [
+        "drive:starlight-character-atlas-2026-10-29",
+        "figma:product-kit/source-09-original-archive"
+      ],
+      "formats_present": [
+        "board-or-original",
+        "turnaround-v2",
+        "explainer-v2"
+      ]
+    },
+    {
+      "id": "starlight.specialist.nacre",
+      "code": "SL-C009",
+      "name": "Nacre",
+      "house": "starlight-collective",
+      "family": "prismatic-tide",
+      "team": null,
+      "role": "Strategy analyst",
+      "kind": "owned-original",
+      "state": "proposal",
+      "rights": "owned-pending-founder-selection",
+      "brands": [],
+      "sources": [
+        "drive:starlight-character-atlas-2026-10-29",
+        "figma:product-kit/source-09-original-archive"
+      ],
+      "formats_present": [
+        "board-or-original",
+        "turnaround-v2",
+        "explainer-v2"
+      ]
+    },
+    {
+      "id": "starlight.specialist.pico",
+      "code": "SL-C010",
+      "name": "Pico",
+      "house": "starlight-collective",
+      "family": "prismatic-tide",
+      "team": null,
+      "role": "Learning designer",
+      "kind": "owned-original",
+      "state": "proposal",
+      "rights": "owned-pending-founder-selection",
+      "brands": [],
+      "sources": [
+        "drive:starlight-character-atlas-2026-10-29",
+        "figma:product-kit/source-09-original-archive"
+      ],
+      "formats_present": [
+        "board-or-original",
+        "turnaround-v2",
+        "explainer-v2"
+      ]
+    },
+    {
+      "id": "starlight.specialist.spiral",
+      "code": "SL-C011",
+      "name": "Spiral",
+      "house": "starlight-collective",
+      "family": "prismatic-tide",
+      "team": null,
+      "role": "Digital preservation technician",
+      "kind": "owned-original",
+      "state": "proposal",
+      "rights": "owned-pending-founder-selection",
+      "brands": [],
+      "sources": [
+        "drive:starlight-character-atlas-2026-10-29",
+        "figma:product-kit/source-09-original-archive"
+      ],
+      "formats_present": [
+        "original-portrait"
+      ]
+    },
+    {
+      "id": "starlight.specialist.glim",
+      "code": "SL-C012",
+      "name": "Glim",
+      "house": "starlight-collective",
+      "family": "prismatic-tide",
+      "team": null,
+      "role": "Evaluation engineer",
+      "kind": "owned-original",
+      "state": "proposal",
+      "rights": "owned-pending-founder-selection",
+      "brands": [],
+      "sources": [
+        "drive:starlight-character-atlas-2026-10-29",
+        "figma:product-kit/source-09-original-archive"
+      ],
+      "formats_present": [
+        "original-portrait"
+      ]
+    },
+    {
+      "id": "starlight.specialist.folio",
+      "code": "SL-C013",
+      "name": "Folio",
+      "house": "starlight-collective",
+      "family": "paper-atelier",
+      "team": null,
+      "role": "Research synthesis editor",
+      "kind": "owned-original",
+      "state": "proposal",
+      "rights": "owned-pending-founder-selection",
+      "brands": [],
+      "sources": [
+        "drive:starlight-character-atlas-2026-10-29",
+        "figma:product-kit/source-09-original-archive"
+      ],
+      "formats_present": [
+        "original-portrait"
+      ]
+    },
+    {
+      "id": "starlight.specialist.tess",
+      "code": "SL-C014",
+      "name": "Tess",
+      "house": "starlight-collective",
+      "family": "soft-workshop",
+      "team": null,
+      "role": "Organizational culture designer",
+      "kind": "owned-original",
+      "state": "proposal",
+      "rights": "owned-pending-founder-selection",
+      "brands": [],
+      "sources": [
+        "drive:starlight-character-atlas-2026-10-29",
+        "figma:product-kit/source-09-original-archive"
+      ],
+      "formats_present": [
+        "original-portrait"
+      ]
+    },
+    {
+      "id": "starlight.specialist.bracken",
+      "code": "SL-C015",
+      "name": "Bracken",
+      "house": "starlight-collective",
+      "family": "living-glasshouse",
+      "team": null,
+      "role": "Software engineer",
+      "kind": "owned-original",
+      "state": "proposal",
+      "rights": "owned-pending-founder-selection",
+      "brands": [],
+      "sources": [
+        "drive:starlight-character-atlas-2026-10-29",
+        "figma:product-kit/source-09-original-archive"
+      ],
+      "formats_present": [
+        "original-portrait"
+      ]
+    },
+    {
+      "id": "starlight.specialist.ember",
+      "code": "SL-C016",
+      "name": "Ember",
+      "house": "starlight-collective",
+      "family": "volcanic-studio",
+      "team": null,
+      "role": "Release engineer",
+      "kind": "owned-original",
+      "state": "proposal",
+      "rights": "owned-pending-founder-selection",
+      "brands": [],
+      "sources": [
+        "drive:starlight-character-atlas-2026-10-29",
+        "figma:product-kit/source-09-original-archive"
+      ],
+      "formats_present": [
+        "original-portrait"
+      ]
+    },
+    {
+      "id": "starlight.specialist.quill",
+      "code": "SL-C017",
+      "name": "Quill",
+      "house": "starlight-collective",
+      "family": "winter-laboratory",
+      "team": null,
+      "role": "Visual quality editor",
+      "kind": "owned-original",
+      "state": "proposal",
+      "rights": "owned-pending-founder-selection",
+      "brands": [],
+      "sources": [
+        "drive:starlight-character-atlas-2026-10-29",
+        "figma:product-kit/source-09-original-archive"
+      ],
+      "formats_present": [
+        "original-portrait"
+      ]
+    },
+    {
+      "id": "starlight.specialist.reef",
+      "code": "SL-C018",
+      "name": "Reef",
+      "house": "starlight-collective",
+      "family": "prismatic-tide",
+      "team": null,
+      "role": "Marine research assistant",
+      "kind": "owned-original",
+      "state": "proposal",
+      "rights": "owned-pending-founder-selection",
+      "brands": [],
+      "sources": [
+        "drive:starlight-character-atlas-2026-10-29",
+        "figma:product-kit/source-09-original-archive"
+      ],
+      "formats_present": [
+        "original-portrait"
+      ]
+    },
+    {
+      "id": "starlight.specialist.sol",
+      "code": "SL-C019",
+      "name": "Sol",
+      "house": "starlight-collective",
+      "family": "living-glasshouse",
+      "team": null,
+      "role": "Energy systems planning assistant",
+      "kind": "owned-original",
+      "state": "proposal",
+      "rights": "owned-pending-founder-selection",
+      "brands": [],
+      "sources": [
+        "drive:starlight-character-atlas-2026-10-29",
+        "figma:product-kit/source-09-original-archive"
+      ],
+      "formats_present": [
+        "original-portrait"
+      ]
+    },
+    {
+      "id": "starlight.specialist.chord",
+      "code": "SL-C020",
+      "name": "Chord",
+      "house": "starlight-collective",
+      "family": "paper-atelier",
+      "team": null,
+      "role": "Composer and arrangement designer",
+      "kind": "owned-original",
+      "state": "proposal",
+      "rights": "owned-pending-founder-selection",
+      "brands": [],
+      "sources": [
+        "drive:starlight-character-atlas-2026-10-29",
+        "figma:product-kit/source-09-original-archive"
+      ],
+      "formats_present": [
+        "original-portrait"
+      ]
+    },
+    {
+      "id": "starlight.specialist.fern",
+      "code": "SL-C021",
+      "name": "Fern",
+      "house": "starlight-collective",
+      "family": "living-glasshouse",
+      "team": "memory-garden",
+      "role": "Knowledge indexer",
+      "kind": "owned-original",
+      "state": "proposal",
+      "rights": "owned-pending-founder-selection",
+      "brands": [],
+      "sources": [
+        "drive:living-collective-2026-10-30/registry.json"
+      ],
+      "formats_present": [
+        "collective-scenes"
+      ]
+    },
+    {
+      "id": "starlight.specialist.pebble",
+      "code": "SL-C022",
+      "name": "Pebble",
+      "house": "starlight-collective",
+      "family": "living-glasshouse",
+      "team": "memory-garden",
+      "role": "Retrieval guide",
+      "kind": "owned-original",
+      "state": "proposal",
+      "rights": "owned-pending-founder-selection",
+      "brands": [],
+      "sources": [
+        "drive:living-collective-2026-10-30/registry.json"
+      ],
+      "formats_present": [
+        "collective-scenes"
+      ]
+    },
+    {
+      "id": "starlight.specialist.delta",
+      "code": "SL-C023",
+      "name": "Delta",
+      "house": "starlight-collective",
+      "family": "living-glasshouse",
+      "team": "memory-garden",
+      "role": "Evidence curator",
+      "kind": "owned-original",
+      "state": "proposal",
+      "rights": "owned-pending-founder-selection",
+      "brands": [],
+      "sources": [
+        "drive:living-collective-2026-10-30/registry.json"
+      ],
+      "formats_present": [
+        "collective-scenes"
+      ]
+    },
+    {
+      "id": "starlight.specialist.iris",
+      "code": "SL-C024",
+      "name": "Iris",
+      "house": "starlight-collective",
+      "family": "living-glasshouse",
+      "team": "botanical-atelier",
+      "role": "Interaction designer",
+      "kind": "owned-original",
+      "state": "proposal",
+      "rights": "owned-pending-founder-selection",
+      "brands": [],
+      "sources": [
+        "drive:living-collective-2026-10-30/registry.json"
+      ],
+      "formats_present": [
+        "collective-scenes"
+      ]
+    },
+    {
+      "id": "starlight.specialist.calla",
+      "code": "SL-C025",
+      "name": "Calla",
+      "house": "starlight-collective",
+      "family": "living-glasshouse",
+      "team": "botanical-atelier",
+      "role": "Interface language editor",
+      "kind": "owned-original",
+      "state": "proposal",
+      "rights": "owned-pending-founder-selection",
+      "brands": [],
+      "sources": [
+        "drive:living-collective-2026-10-30/registry.json"
+      ],
+      "formats_present": [
+        "collective-scenes"
+      ]
+    },
+    {
+      "id": "starlight.specialist.zinnia",
+      "code": "SL-C026",
+      "name": "Zinnia",
+      "house": "starlight-collective",
+      "family": "living-glasshouse",
+      "team": "botanical-atelier",
+      "role": "Prototype engineer",
+      "kind": "owned-original",
+      "state": "proposal",
+      "rights": "owned-pending-founder-selection",
+      "brands": [],
+      "sources": [
+        "drive:living-collective-2026-10-30/registry.json"
+      ],
+      "formats_present": [
+        "collective-scenes"
+      ]
+    },
+    {
+      "id": "starlight.specialist.reed",
+      "code": "SL-C027",
+      "name": "Reed",
+      "house": "starlight-collective",
+      "family": "noble-machines",
+      "team": "source-observatory",
+      "role": "Field researcher",
+      "kind": "owned-original",
+      "state": "proposal",
+      "rights": "owned-pending-founder-selection",
+      "brands": [],
+      "sources": [
+        "drive:living-collective-2026-10-30/registry.json"
+      ],
+      "formats_present": [
+        "collective-scenes"
+      ]
+    },
+    {
+      "id": "starlight.specialist.vesper",
+      "code": "SL-C028",
+      "name": "Vesper",
+      "house": "starlight-collective",
+      "family": "noble-machines",
+      "team": "source-observatory",
+      "role": "Contradiction analyst",
+      "kind": "owned-original",
+      "state": "proposal",
+      "rights": "owned-pending-founder-selection",
+      "brands": [],
+      "sources": [
+        "drive:living-collective-2026-10-30/registry.json"
+      ],
+      "formats_present": [
+        "collective-scenes"
+      ]
+    },
+    {
+      "id": "starlight.specialist.enoki",
+      "code": "SL-C029",
+      "name": "Enoki",
+      "house": "starlight-collective",
+      "family": "living-glasshouse",
+      "team": "paper-mycelium",
+      "role": "Context linker",
+      "kind": "owned-original",
+      "state": "proposal",
+      "rights": "owned-pending-founder-selection",
+      "brands": [],
+      "sources": [
+        "drive:living-collective-2026-10-30/registry.json"
+      ],
+      "formats_present": [
+        "collective-scenes"
+      ]
+    },
+    {
+      "id": "starlight.specialist.chanterelle",
+      "code": "SL-C030",
+      "name": "Chanterelle",
+      "house": "starlight-collective",
+      "family": "living-glasshouse",
+      "team": "paper-mycelium",
+      "role": "Retention steward",
+      "kind": "owned-original",
+      "state": "proposal",
+      "rights": "owned-pending-founder-selection",
+      "brands": [],
+      "sources": [
+        "drive:living-collective-2026-10-30/registry.json"
+      ],
+      "formats_present": [
+        "collective-scenes"
+      ]
+    },
+    {
+      "id": "arcanea.guardian.lyssandria",
+      "name": "Lyssandria",
+      "house": "arcanea",
+      "family": "ten-guardians",
+      "role": "Guardian of the Foundation Gate",
+      "kind": "canon-locked-ip",
+      "state": "canon-locked",
+      "rights": "owned",
+      "brands": [
+        "arcanea.ai"
+      ],
+      "sources": [
+        "repo:arcanea-ai-app/.arcanea/lore/CANON_LOCKED.md",
+        "drive:arcanea-visual-world-bible-v1.1"
+      ],
+      "formats_present": [],
+      "bonded": "arcanea.godbeast.kaelith"
+    },
+    {
+      "id": "arcanea.godbeast.kaelith",
+      "name": "Kaelith",
+      "house": "arcanea",
+      "family": "godbeasts",
+      "role": "Godbeast bonded to Lyssandria",
+      "kind": "canon-locked-ip",
+      "state": "canon-locked",
+      "rights": "owned",
+      "brands": [
+        "arcanea.ai"
+      ],
+      "sources": [
+        "repo:arcanea-ai-app/.arcanea/lore/godbeasts"
+      ],
+      "formats_present": []
+    },
+    {
+      "id": "arcanea.guardian.leyla",
+      "name": "Leyla",
+      "house": "arcanea",
+      "family": "ten-guardians",
+      "role": "Guardian of the Flow Gate",
+      "kind": "canon-locked-ip",
+      "state": "canon-locked",
+      "rights": "owned",
+      "brands": [
+        "arcanea.ai"
+      ],
+      "sources": [
+        "repo:arcanea-ai-app/.arcanea/lore/CANON_LOCKED.md",
+        "drive:arcanea-visual-world-bible-v1.1"
+      ],
+      "formats_present": [],
+      "bonded": "arcanea.godbeast.veloura"
+    },
+    {
+      "id": "arcanea.godbeast.veloura",
+      "name": "Veloura",
+      "house": "arcanea",
+      "family": "godbeasts",
+      "role": "Godbeast bonded to Leyla",
+      "kind": "canon-locked-ip",
+      "state": "canon-locked",
+      "rights": "owned",
+      "brands": [
+        "arcanea.ai"
+      ],
+      "sources": [
+        "repo:arcanea-ai-app/.arcanea/lore/godbeasts"
+      ],
+      "formats_present": []
+    },
+    {
+      "id": "arcanea.guardian.draconia",
+      "name": "Draconia",
+      "house": "arcanea",
+      "family": "ten-guardians",
+      "role": "Guardian of the Fire Gate",
+      "kind": "canon-locked-ip",
+      "state": "canon-locked",
+      "rights": "owned",
+      "brands": [
+        "arcanea.ai"
+      ],
+      "sources": [
+        "repo:arcanea-ai-app/.arcanea/lore/CANON_LOCKED.md",
+        "drive:arcanea-visual-world-bible-v1.1"
+      ],
+      "formats_present": [],
+      "bonded": "arcanea.godbeast.draconis"
+    },
+    {
+      "id": "arcanea.godbeast.draconis",
+      "name": "Draconis",
+      "house": "arcanea",
+      "family": "godbeasts",
+      "role": "Godbeast bonded to Draconia",
+      "kind": "canon-locked-ip",
+      "state": "canon-locked",
+      "rights": "owned",
+      "brands": [
+        "arcanea.ai"
+      ],
+      "sources": [
+        "repo:arcanea-ai-app/.arcanea/lore/godbeasts"
+      ],
+      "formats_present": [],
+      "notes": "Fire and Unity v1/v2 renders are rejected lineage; every Godbeast must pass a grayscale non-Earth-animal silhouette test."
+    },
+    {
+      "id": "arcanea.guardian.maylinn",
+      "name": "Maylinn",
+      "house": "arcanea",
+      "family": "ten-guardians",
+      "role": "Guardian of the Heart Gate",
+      "kind": "canon-locked-ip",
+      "state": "canon-locked",
+      "rights": "owned",
+      "brands": [
+        "arcanea.ai"
+      ],
+      "sources": [
+        "repo:arcanea-ai-app/.arcanea/lore/CANON_LOCKED.md",
+        "drive:arcanea-visual-world-bible-v1.1"
+      ],
+      "formats_present": [],
+      "bonded": "arcanea.godbeast.laeylinn"
+    },
+    {
+      "id": "arcanea.godbeast.laeylinn",
+      "name": "Laeylinn",
+      "house": "arcanea",
+      "family": "godbeasts",
+      "role": "Godbeast bonded to Maylinn",
+      "kind": "canon-locked-ip",
+      "state": "canon-locked",
+      "rights": "owned",
+      "brands": [
+        "arcanea.ai"
+      ],
+      "sources": [
+        "repo:arcanea-ai-app/.arcanea/lore/godbeasts"
+      ],
+      "formats_present": []
+    },
+    {
+      "id": "arcanea.guardian.alera",
+      "name": "Alera",
+      "house": "arcanea",
+      "family": "ten-guardians",
+      "role": "Guardian of the Voice Gate",
+      "kind": "canon-locked-ip",
+      "state": "canon-locked",
+      "rights": "owned",
+      "brands": [
+        "arcanea.ai"
+      ],
+      "sources": [
+        "repo:arcanea-ai-app/.arcanea/lore/CANON_LOCKED.md",
+        "drive:arcanea-visual-world-bible-v1.1"
+      ],
+      "formats_present": [],
+      "bonded": "arcanea.godbeast.otome"
+    },
+    {
+      "id": "arcanea.godbeast.otome",
+      "name": "Otome",
+      "house": "arcanea",
+      "family": "godbeasts",
+      "role": "Godbeast bonded to Alera",
+      "kind": "canon-locked-ip",
+      "state": "canon-locked",
+      "rights": "owned",
+      "brands": [
+        "arcanea.ai"
+      ],
+      "sources": [
+        "repo:arcanea-ai-app/.arcanea/lore/godbeasts"
+      ],
+      "formats_present": []
+    },
+    {
+      "id": "arcanea.guardian.lyria",
+      "name": "Lyria",
+      "house": "arcanea",
+      "family": "ten-guardians",
+      "role": "Guardian of the Sight Gate",
+      "kind": "canon-locked-ip",
+      "state": "canon-locked",
+      "rights": "owned",
+      "brands": [
+        "arcanea.ai"
+      ],
+      "sources": [
+        "repo:arcanea-ai-app/.arcanea/lore/CANON_LOCKED.md",
+        "drive:arcanea-visual-world-bible-v1.1"
+      ],
+      "formats_present": [],
+      "bonded": "arcanea.godbeast.yumiko"
+    },
+    {
+      "id": "arcanea.godbeast.yumiko",
+      "name": "Yumiko",
+      "house": "arcanea",
+      "family": "godbeasts",
+      "role": "Godbeast bonded to Lyria",
+      "kind": "canon-locked-ip",
+      "state": "canon-locked",
+      "rights": "owned",
+      "brands": [
+        "arcanea.ai"
+      ],
+      "sources": [
+        "repo:arcanea-ai-app/.arcanea/lore/godbeasts"
+      ],
+      "formats_present": []
+    },
+    {
+      "id": "arcanea.guardian.aiyami",
+      "name": "Aiyami",
+      "house": "arcanea",
+      "family": "ten-guardians",
+      "role": "Guardian of the Crown Gate",
+      "kind": "canon-locked-ip",
+      "state": "canon-locked",
+      "rights": "owned",
+      "brands": [
+        "arcanea.ai"
+      ],
+      "sources": [
+        "repo:arcanea-ai-app/.arcanea/lore/CANON_LOCKED.md",
+        "drive:arcanea-visual-world-bible-v1.1"
+      ],
+      "formats_present": [],
+      "bonded": "arcanea.godbeast.sol"
+    },
+    {
+      "id": "arcanea.godbeast.sol",
+      "name": "Sol",
+      "house": "arcanea",
+      "family": "godbeasts",
+      "role": "Godbeast bonded to Aiyami",
+      "kind": "canon-locked-ip",
+      "state": "canon-locked",
+      "rights": "owned",
+      "brands": [
+        "arcanea.ai"
+      ],
+      "sources": [
+        "repo:arcanea-ai-app/.arcanea/lore/godbeasts"
+      ],
+      "formats_present": []
+    },
+    {
+      "id": "arcanea.guardian.elara",
+      "name": "Elara",
+      "house": "arcanea",
+      "family": "ten-guardians",
+      "role": "Guardian of the Starweave Gate",
+      "kind": "canon-locked-ip",
+      "state": "canon-locked",
+      "rights": "owned",
+      "brands": [
+        "arcanea.ai"
+      ],
+      "sources": [
+        "repo:arcanea-ai-app/.arcanea/lore/CANON_LOCKED.md",
+        "drive:arcanea-visual-world-bible-v1.1"
+      ],
+      "formats_present": [],
+      "bonded": "arcanea.godbeast.vaelith"
+    },
+    {
+      "id": "arcanea.godbeast.vaelith",
+      "name": "Vaelith",
+      "house": "arcanea",
+      "family": "godbeasts",
+      "role": "Godbeast bonded to Elara",
+      "kind": "canon-locked-ip",
+      "state": "canon-locked",
+      "rights": "owned",
+      "brands": [
+        "arcanea.ai"
+      ],
+      "sources": [
+        "repo:arcanea-ai-app/.arcanea/lore/godbeasts"
+      ],
+      "formats_present": []
+    },
+    {
+      "id": "arcanea.guardian.ino",
+      "name": "Ino",
+      "house": "arcanea",
+      "family": "ten-guardians",
+      "role": "Guardian of the Unity Gate",
+      "kind": "canon-locked-ip",
+      "state": "canon-locked",
+      "rights": "owned",
+      "brands": [
+        "arcanea.ai"
+      ],
+      "sources": [
+        "repo:arcanea-ai-app/.arcanea/lore/CANON_LOCKED.md",
+        "drive:arcanea-visual-world-bible-v1.1"
+      ],
+      "formats_present": [],
+      "bonded": "arcanea.godbeast.kyuro"
+    },
+    {
+      "id": "arcanea.godbeast.kyuro",
+      "name": "Kyuro",
+      "house": "arcanea",
+      "family": "godbeasts",
+      "role": "Godbeast bonded to Ino",
+      "kind": "canon-locked-ip",
+      "state": "canon-locked",
+      "rights": "owned",
+      "brands": [
+        "arcanea.ai"
+      ],
+      "sources": [
+        "repo:arcanea-ai-app/.arcanea/lore/godbeasts"
+      ],
+      "formats_present": [],
+      "notes": "Fire and Unity v1/v2 renders are rejected lineage; every Godbeast must pass a grayscale non-Earth-animal silhouette test."
+    },
+    {
+      "id": "arcanea.guardian.shinkami",
+      "name": "Shinkami",
+      "house": "arcanea",
+      "family": "ten-guardians",
+      "role": "Guardian of the Source Gate",
+      "kind": "canon-locked-ip",
+      "state": "canon-locked",
+      "rights": "owned",
+      "brands": [
+        "arcanea.ai"
+      ],
+      "sources": [
+        "repo:arcanea-ai-app/.arcanea/lore/CANON_LOCKED.md",
+        "drive:arcanea-visual-world-bible-v1.1"
+      ],
+      "formats_present": [],
+      "bonded": "arcanea.godbeast.source",
+      "notes": "Shinkami is the Source convergence presence, not a conventional Guardian and pet dyad."
+    },
+    {
+      "id": "arcanea.godbeast.source",
+      "name": "Source",
+      "house": "arcanea",
+      "family": "godbeasts",
+      "role": "Godbeast bonded to Shinkami",
+      "kind": "canon-locked-ip",
+      "state": "canon-locked",
+      "rights": "owned",
+      "brands": [
+        "arcanea.ai"
+      ],
+      "sources": [
+        "repo:arcanea-ai-app/.arcanea/lore/godbeasts"
+      ],
+      "formats_present": []
+    },
+    {
+      "id": "arcanea.malachar",
+      "name": "Malachar",
+      "house": "arcanea",
+      "family": "antagonists",
+      "role": "The Dark Lord",
+      "kind": "canon-locked-ip",
+      "state": "canon-locked",
+      "rights": "owned",
+      "brands": [
+        "arcanea.ai"
+      ],
+      "sources": [
+        "repo:arcanea-ai-app/.arcanea/lore/CANON_LOCKED.md"
+      ],
+      "formats_present": []
+    },
+    {
+      "id": "arcanea.luminor.harmonix",
+      "name": "Harmonix",
+      "house": "arcanea",
+      "family": "luminors",
+      "role": "Luminor AI mentor from the 2025 platform design",
+      "kind": "owned-original",
+      "state": "legacy-unreviewed",
+      "rights": "owned",
+      "brands": [
+        "arcanea.ai"
+      ],
+      "sources": [
+        "vis:category/arcanea-luminors"
+      ],
+      "formats_present": []
+    },
+    {
+      "id": "arcanea.luminor.lumina",
+      "name": "Lumina",
+      "house": "arcanea",
+      "family": "luminors",
+      "role": "Luminor AI mentor from the 2025 platform design",
+      "kind": "owned-original",
+      "state": "legacy-unreviewed",
+      "rights": "owned",
+      "brands": [
+        "arcanea.ai"
+      ],
+      "sources": [
+        "vis:category/arcanea-luminors"
+      ],
+      "formats_present": [],
+      "notes": "Lumina is also a House name in canon Tier 6; resolve the collision before reuse."
+    },
+    {
+      "id": "arcanea.luminor.scripta",
+      "name": "Scripta",
+      "house": "arcanea",
+      "family": "luminors",
+      "role": "Luminor AI mentor from the 2025 platform design",
+      "kind": "owned-original",
+      "state": "legacy-unreviewed",
+      "rights": "owned",
+      "brands": [
+        "arcanea.ai"
+      ],
+      "sources": [
+        "vis:category/arcanea-luminors"
+      ],
+      "formats_present": []
+    },
+    {
+      "id": "arcanea.luminor.kinetix",
+      "name": "Kinetix",
+      "house": "arcanea",
+      "family": "luminors",
+      "role": "Luminor AI mentor from the 2025 platform design",
+      "kind": "owned-original",
+      "state": "legacy-unreviewed",
+      "rights": "owned",
+      "brands": [
+        "arcanea.ai"
+      ],
+      "sources": [
+        "vis:category/arcanea-luminors"
+      ],
+      "formats_present": []
+    },
+    {
+      "id": "arcanea.luminor.syntaxa",
+      "name": "Syntaxa",
+      "house": "arcanea",
+      "family": "luminors",
+      "role": "Luminor AI mentor from the 2025 platform design",
+      "kind": "owned-original",
+      "state": "legacy-unreviewed",
+      "rights": "owned",
+      "brands": [
+        "arcanea.ai"
+      ],
+      "sources": [
+        "vis:category/arcanea-luminors"
+      ],
+      "formats_present": []
+    },
+    {
+      "id": "arcanea.luminor.nexus",
+      "name": "Nexus",
+      "house": "arcanea",
+      "family": "luminors",
+      "role": "Luminor AI mentor from the 2025 platform design",
+      "kind": "owned-original",
+      "state": "legacy-unreviewed",
+      "rights": "owned",
+      "brands": [
+        "arcanea.ai"
+      ],
+      "sources": [
+        "vis:category/arcanea-luminors"
+      ],
+      "formats_present": []
+    },
+    {
+      "id": "vendor.anthropic.clawd",
+      "name": "Clawd",
+      "house": "vendor-guest",
+      "role": "Vendor-owned guest appearance",
+      "kind": "vendor-guest",
+      "state": "excluded-from-canon",
+      "rights": "vendor-owned:Anthropic",
+      "brands": [],
+      "sources": [
+        "vis:identity-source-projection.v1"
+      ],
+      "formats_present": [],
+      "notes": "No partnership on record. Never present as an estate character or a mascot."
+    },
+    {
+      "id": "vendor.openai.codex-pets",
+      "name": "Codex pets",
+      "house": "vendor-guest",
+      "role": "Vendor-owned guest appearance",
+      "kind": "vendor-guest",
+      "state": "excluded-from-canon",
+      "rights": "vendor-owned:OpenAI",
+      "brands": [],
+      "sources": [
+        "vis:identity-source-projection.v1"
+      ],
+      "formats_present": [],
+      "notes": "No partnership on record. Never present as an estate character or a mascot."
+    },
+    {
+      "id": "vendor.github.mona",
+      "name": "Mona and Copilot",
+      "house": "vendor-guest",
+      "role": "Vendor-owned guest appearance",
+      "kind": "vendor-guest",
+      "state": "excluded-from-canon",
+      "rights": "vendor-owned:GitHub",
+      "brands": [],
+      "sources": [
+        "vis:identity-source-projection.v1"
+      ],
+      "formats_present": [],
+      "notes": "No partnership on record. Never present as an estate character or a mascot."
+    }
+  ]
+}
