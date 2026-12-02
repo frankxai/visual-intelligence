@@ -95,7 +95,7 @@ export function createCatalogAccess({ sourcesForContext }) {
           try {
             const value = name === 'search_assets' ? await source.adapter.search(args, context) : await source.adapter.describe(context)
             coverage.push(safeCoverage(source, value.coverage || value))
-            if (name === 'search_assets') results.push(...value.assets.map(a => projectCatalogAsset(a, source.id)))
+            if (name === 'search_assets') results.push(...(Array.isArray(value.assets) ? value.assets : []).map(a => projectCatalogAsset(a, source.id)))
           } catch { coverage.push(safeCoverage(source, {}, 'unavailable')) }
         }
         const limit = args.limit || 12

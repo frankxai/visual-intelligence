@@ -19,9 +19,14 @@ let current,
   records = []
 async function request(path, options) {
   const r = await fetch(path, options)
-  const data = await r.json()
-  if (!r.ok) throw Error(data.error || 'Request failed')
-  return data
+  if (!r.ok) {
+    let data = {}
+    try {
+      data = await r.json()
+    } catch {}
+    throw Error(data.error || 'Request failed')
+  }
+  return r.json()
 }
 function message(text) {
   q('status').textContent = text
