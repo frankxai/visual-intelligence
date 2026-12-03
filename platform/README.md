@@ -37,6 +37,92 @@ workspace. Search is metadata/full text; semantic image similarity is not implem
 Local legacy approval is explicitly asset-record scoped. Hosted approval is version
 scoped and requires its recorded approver and timestamp. Neither is a new human approval.
 
+## MCP tools
+
+`mcp/vis-mcp-server.mjs` is the source of truth for the MCP surface. The table below is
+generated from its `TOOLS` array and lists all 70 registered tools.
+`tests/vis-mcp-doc-tools-parity.test.mjs` fails when a registered tool is missing here or a
+name here is not registered, so this section cannot drift silently. `VIS_MCP_MODE=dynamic`
+advertises a compact discovery surface, but every tool below stays callable.
+
+<!-- mcp-tools:start -->
+| Tool | What it does |
+| --- | --- |
+| `visual.character.resolve` | Resolve a character name or alias to an immutable identity ID with sha256 editions, positive references, rejected lineages, source locators, and missing or conflicting references |
+| `visual.identity.resolve` | Resolve the exact owned master for a named use and channel |
+| `library_search` | Search the watched library (declared roots only) |
+| `library_get_asset` | One library asset: renditions, every file location, proposals, recent events, and the publish gate |
+| `library_find_placements` | Where an asset is live (site, URL, repo path, commit), or what is live at a URL |
+| `library_list_proposals` | Open (or all) proposals plus accept/dismiss history per rule |
+| `library_ingest` | Plan, or with execute:true and VIS_ENABLE_WRITES=1, file new files under the declared library roots: hash, thumb, preview, ThumbHash, rights unknown |
+| `library_propose` | Propose rank, set, tags, or rights for an asset |
+| `library_decide_proposal` | Accept or dismiss a proposal |
+| `get_asset_sources` | Inspect this workspace catalog coverage and index timestamps |
+| `get_asset_preview` | Load one existing thumbnail or preview rendition for an exact asset version from this workspace source |
+| `search_assets` | Search VIS assets by query, tag, mood, category, media type, or extracted color palette |
+| `get_asset` | Get one asset with versions, locations, usage, prompts, publications, rights, and evals |
+| `trace_asset` | Trace one asset across provenance, prompts, usage, locations, publications, and curation packet |
+| `map_usage` | Map detected website/content usage for one asset or the whole index |
+| `find_duplicates` | Find duplicate content groups by SHA-256 |
+| `find_orphans` | Find indexed assets with no detected route/content usage |
+| `find_similar_assets` | Find visually adjacent assets or review groups using local metadata heuristics until embedding providers are configured |
+| `score_asset` | Score one asset for rights, approval, provenance, usage, and eval readiness |
+| `score_collection` | Score a collection or recent asset sample for publication/NFT readiness |
+| `create_curation_packet` | Create a Codex-ready packet with local path, visual URI, rights, provenance, and next action |
+| `annotate_asset` | Dry-run or save local curation metadata: tags, notes, rating, color label, status, and collection |
+| `bulk_annotate_assets` | Dry-run or save local curation metadata across multiple assets |
+| `batch_rename_assets` | Dry-run or execute same-folder file renames from a template |
+| `review_assets` | Dry-run or save rights and approval status across assets |
+| `list_asset_action_recipes` | List VIS dry-run asset action recipes for designer inbox, music release inbox, provenance gaps, website/social candidates, NFT/Web3, orphans, duplicates, and similarity review |
+| `run_asset_action_recipe` | Dry-run or apply a VIS asset action recipe |
+| `list_derivative_presets` | List dry-run derivative/export presets for website, social, music release, NFT/Web3, and Cloudinary delivery |
+| `plan_asset_derivatives` | Create a read-only derivative/export manifest for selected assets |
+| `list_smart_collections` | List live VIS smart collections with counts, Eagle-style queue labels, and attached dry-run recipe handoffs |
+| `evaluate_smart_collection` | Inspect one live VIS smart collection |
+| `list_saved_searches` | List saved VIS smart-folder searches |
+| `save_search` | Dry-run or save a VIS smart-folder search |
+| `list_music_releases` | List VIS music release media packets while keeping Music IS canonical for release state |
+| `create_music_release_packet` | Create a Codex-ready Music IS handoff packet for a release path, release id, or contained asset |
+| `import_eagle_library` | Dry-run or import Eagle library metadata into VIS |
+| `plan_creative_vault` | Plan the Google Drive/Starlight Creative Vault folder contract for two laptops, phones, Eagle, VIS, and Music IS |
+| `init_creative_vault` | Dry-run or create Creative Vault folders and VIS manifest |
+| `record_publication` | Dry-run or record where an asset was published |
+| `record_generation_provenance` | Dry-run or record prompt/model/agent/skill provenance for a generated asset |
+| `export_cloudinary_manifest` | Create a dry-run Cloudinary upload/DAM manifest |
+| `export_nft_metadata_report` | Create a dry-run NFT metadata/readiness report |
+| `plan_storage_upload` | Create a dry-run upload plan to Vercel Blob, Cloudflare R2, or IPFS |
+| `route_asset_destination` | Determine optimal multi-cloud storage destination(s) for an asset based on brand and role |
+| `get_storage_status` | Get multi-cloud storage sync status and breakdown across Vercel Blob, Cloudflare R2, and IPFS |
+| `scan_gdrive_vault` | Read-only scan of a Google Drive Creative Vault mirror folder |
+| `build_artifacts_curation_packet` | Build a deterministic Cloudflare Artifacts Git curation packet and zero-credential push plan for Starlight, Arcanea, or GenCreator |
+| `list_placement_frames` | List canonical multi-brand placement frames (FrankX Hero, Arcanea Lore Card, GenCreator Product Box, Starlight OG Social, Music IS Cover) for the Placement Comparison Studio |
+| `compare_asset_placements` | Evaluate and rank 1-6 candidate visual assets inside a brand placement frame with fit scores, mobile safe-crop diagnostics, publish-gate blockers, and Cloudflare Artifacts handoff commands |
+| `record_curation_feedback` | Record human curation feedback, rating (1-5), defect tags, and approve/reject decision with atomic ledger synchronization |
+| `undo_curation_feedback` | Revert the most recent curation feedback action on an asset |
+| `drain_feedback_outbox` | Drain pending curation feedback events to the taste ledger (vis.config.json tasteLedgerPath, or VIS_TASTE_LEDGER) |
+| `get_taste_directives` | Retrieve active taste doctrines, approved visual patterns, and defect tags to avoid before generating visuals |
+| `dam_capabilities` | Inspect live VIS DAM capability matrix across edge transforms, structured metadata, upload presets, governance gates, and R2/Supabase layers |
+| `dam_discover_tools` | Progressive tool discovery: filter VIS DAM tools by category or keyword without inflating LLM context |
+| `dam_describe_tool` | Return full JSON inputSchema and gate requirements for one or more VIS DAM tools discovered via dam_discover_tools |
+| `list_transform_presets` | List all 12 Cloudinary-parity edge transformation presets and DoS safety limits |
+| `build_transform_url` | Parse/validate a Cloudinary-style transform spec, compute Cloudflare Images options and derived R2 cache key, and sign the URL when VIS_MEDIA_SIGNING_KEY is present |
+| `build_responsive_delivery` | Generate a multi-format AVIF/WebP/JPEG responsive &lt;picture&gt; and srcset delivery manifest for a VIS asset |
+| `list_structured_metadata_schemas` | List typed VIS structured metadata fields and conditional brand/character validation rules |
+| `validate_structured_metadata` | Validate and normalize structured asset metadata against typed schemas and conditional rules before upload or DB save |
+| `list_upload_presets` | List VIS R2 upload presets |
+| `plan_r2_intake` | Dry-run content-addressed Cloudflare R2 upload planner for an intake file and metadata payload |
+| `plan_derivative_purge` | Plan safe cache invalidation of derived/ R2 objects while strictly blocking DELETE on immutable masters/ and renditions/ |
+| `get_character_canon_brief` | Build an agent-ready Character Canon &amp; Negative-Taste briefing combining approved masters, rejected drift examples, and estate taste doctrines |
+| `vis_search` | Legacy alias for search_assets |
+| `vis_report` | Legacy summary report alias |
+| `vis_audit` | Legacy audit summary alias |
+| `vis_suggest` | Legacy suggestion alias for a usage context |
+| `vis_intelligence` | Legacy VIS intelligence summary alias |
+<!-- mcp-tools:end -->
+
+The table above is documentation only. Registration, schemas and read-only annotations live
+in `mcp/vis-mcp-server.mjs`; the four catalog contract tools share their schemas with
+`core/vis-catalog-access.mjs`.
 ## Platform path for each user
 
 The gateway verifies the configured issuer's JWT signature, issuer, resource audience,

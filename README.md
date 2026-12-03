@@ -189,8 +189,19 @@ Resources:
 - `visual://collection/{collection_id}`
 - `visual://brand/{brand}/approved`
 
-Tools:
+Tools (65; generated from `mcp/vis-mcp-server.mjs`, enforced by `tests/vis-mcp-doc-tools-parity.test.mjs`):
 
+- `visual.character.resolve`
+- `visual.identity.resolve`
+- `library_search`
+- `library_get_asset`
+- `library_find_placements`
+- `library_list_proposals`
+- `library_ingest`
+- `library_propose`
+- `library_decide_proposal`
+- `get_asset_sources`
+- `get_asset_preview`
 - `search_assets`
 - `get_asset`
 - `trace_asset`
@@ -205,12 +216,12 @@ Tools:
 - `bulk_annotate_assets`
 - `batch_rename_assets`
 - `review_assets`
-- `list_smart_collections`
-- `evaluate_smart_collection`
 - `list_asset_action_recipes`
 - `run_asset_action_recipe`
 - `list_derivative_presets`
 - `plan_asset_derivatives`
+- `list_smart_collections`
+- `evaluate_smart_collection`
 - `list_saved_searches`
 - `save_search`
 - `list_music_releases`
@@ -218,10 +229,33 @@ Tools:
 - `import_eagle_library`
 - `plan_creative_vault`
 - `init_creative_vault`
-- `record_generation_provenance`
 - `record_publication`
+- `record_generation_provenance`
 - `export_cloudinary_manifest`
 - `export_nft_metadata_report`
+- `plan_storage_upload`
+- `route_asset_destination`
+- `get_storage_status`
+- `scan_gdrive_vault`
+- `build_artifacts_curation_packet`
+- `list_placement_frames`
+- `compare_asset_placements`
+- `record_curation_feedback`
+- `undo_curation_feedback`
+- `drain_feedback_outbox`
+- `get_taste_directives`
+- `dam_capabilities`
+- `dam_discover_tools`
+- `dam_describe_tool`
+- `list_transform_presets`
+- `build_transform_url`
+- `build_responsive_delivery`
+- `list_structured_metadata_schemas`
+- `validate_structured_metadata`
+- `list_upload_presets`
+- `plan_r2_intake`
+- `plan_derivative_purge`
+- `get_character_canon_brief`
 
 Legacy aliases remain: `vis_search`, `vis_report`, `vis_audit`, `vis_suggest`, `vis_intelligence`.
 
