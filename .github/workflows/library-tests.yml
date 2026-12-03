@@ -4,7 +4,8 @@ on:
   pull_request:
     branches: [main, codex/visual-intelligence-os-v02, 'claude/**']
   push:
-    branches: ['claude/**']
+    branches: [main, 'claude/**']
+  workflow_dispatch:
 
 permissions:
   contents: read
