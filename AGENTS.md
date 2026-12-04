@@ -132,3 +132,9 @@ When a task concerns Mini Frank, Nilo, Brio, Riff, Starlight Queen, conductor fo
 Source verification and design-lineage work belongs in bounded issues and draft PRs. This hook does not install skills into unrelated repositories or external agents.
 
 For an owned identity slot, call `visual.identity.resolve` before generation, editing or delivery. Use the scoped example and fallback CLI in `skills/visual-canon-retrieval/SKILL.md`. A catalog search, previous screenshot, shared cast-sheet hash or gallery recommendation cannot authorize an individual candidate rendition.
+
+## Skill spine
+
+Four owned skills are canonical in this repo's skill directory: `ambition` (Altitude/Depth/Range), `spec-spine` (only spec entry point), `outside-judge` (only authority on done; evidence ladder 0-5), `agent-loop` (PLAN -> BUILD -> VERIFY -> RECORD, state at `.loop/<slug>.md`).
+
+Upstream is vendored and pinned, not copied: `addyosmani/agent-skills` 0.6.19 and `cursor/plugins/pstack`. Routers `pstack` and `agent-skills` index them.
