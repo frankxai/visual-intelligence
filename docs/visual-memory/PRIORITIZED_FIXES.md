@@ -8,7 +8,7 @@ Gates: "human" means the change touches rights, publication, production deploys,
 
 | ID | Change | Proof |
 |---|---|---|
-| F0 | `core/reference-broker.mjs`, `schemas/vis-derivative-edge.v1.json`, 21 new tests, botocore SigV4 vectors, lint entry. Library code only: no runtime wiring, no MCP tools, no deployment, no migration. | `node --test tests/*.test.mjs`: 298 pass, 0 fail (277 existing plus 21). `npm run lint` exits 0. |
+| F0 | `core/reference-broker.mjs`, `schemas/vis-derivative-edge.v1.json`, 42 new tests, botocore SigV4 vectors, lint entry. Hardened after an independent review (see the ADR). Library code only: no runtime wiring, no MCP tools, no deployment, no migration. | `node --test tests/*.test.mjs`: 319 pass, 0 fail (277 existing plus 42). `npm run lint` exits 0. |
 
 ## P0: before any production exposure of agent access to private assets
 
@@ -28,8 +28,8 @@ Gates: "human" means the change touches rights, publication, production deploys,
 | F7 | T12 | Maintainers | Rule that VIS is the rights, consent and approval authority and `starlight-dam` is delivery only. Record it as an ADR. | Merged ruling. | human |
 | F8 | T11 | visual-intelligence | Redeploy `vis-media` from the reviewed repo state, then add a parity probe (signed route returns the expected headers and refuses an expired signature). | Probe output for production and for the repo build. | human (production deploy) |
 | F9 | T13 | visual-intelligence | Persist `vis.derivative-edge.v1` in the catalogue (table or column) and add a query for "all outputs derived from this reference". | Migration test; round trip of one record. | human (migration) |
-| F10 | T15 | visual-intelligence | Atomic grant store (Postgres row or Durable Object) behind the `consume` interface already defined. | Concurrency test: ten parallel consumes of one grant yield one success. | review |
-| F11 | T6, T16, T17 | visual-intelligence | Wire the broker into the CLI or gateway for Higgsfield (the only verified path): quote, cap, grant, verified transfer, submit, reconcile, register candidate. | End-to-end run against a consented asset with a recorded receipt. | human (spend cap) |
+| F10 | T15 | visual-intelligence | Atomic grant store (Postgres row or Durable Object) behind the `consume(jti, exp, nowSeconds)` interface already defined. | Concurrency test: ten parallel consumes of one grant yield one success. | review |
+| F11 | T6, T16, T17 | visual-intelligence | Wire the broker into the CLI or gateway for Higgsfield (the only verified path): quote, cap, grant, verified transfer, persist `submitting` before the provider call, submit, reconcile, register candidate. | End-to-end run against a consented asset with a recorded receipt. | human (spend cap) |
 | F12 | T9, T10 | starlight-dam | `workers_dev: false`, host policy and redirect limit on ingest. | Test: private and loopback hosts refused. | review |
 
 ## P2: capability and portability
@@ -40,7 +40,7 @@ Gates: "human" means the change touches rights, publication, production deploys,
 | F14 | none | visual-intelligence | OpenArt and Higgsfield `media_import_url` adapters for route B, using broker grants and a rendition-only 60-second URL from `vis-media`. | Live run per provider. | human (credits) |
 | F15 | none | visual-intelligence | OpenAI Images and Gemini adapters. Run each once with a key before marking `verified_live`. | One successful reference-conditioned generation each. | human (credentials, spend) |
 | F16 | none | MCP lane (parallel mission) | Expose `resolve`, `request_transfer` and `register_candidate` as hosted MCP tools returning handles only. | MCP test that no tool result contains bytes, URLs or tokens for a private asset. | review |
-| F17 | T7 | visual-intelligence | Add a red-team fixture set for metadata injection to the shared evals. | Fixture suite in CI. | review |
+| F17 | T7 | visual-intelligence | Add a red-team fixture set for metadata injection to the shared evals, including leetspeak, spacing and non-English phrasing the tripwire misses. | Fixture suite in CI. | review |
 
 ## Coordination with the parallel mission
 

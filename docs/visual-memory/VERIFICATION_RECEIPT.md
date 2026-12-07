@@ -43,19 +43,24 @@ Result: four vectors equal on path, algorithm, credential, date, expiry, signed 
 Gap: no live R2 request. A PUT with a content hash header is unverified. R2 writes are behind issue #41.
 
 **5. Metadata cannot steer the provider prompt.**
-Judge: rung 4, injection tests including zero-width and bidi obfuscation and repeated calls.
-Result: the first version missed `ig​nore all prior instructions` and held a stateful regex. Both were found by the tests and fixed. All 21 tests now pass.
-Gap: the detector is a tripwire, not a boundary. A model that reads quoted metadata can still be influenced; the controls that matter are that it holds no authority and that the provider prompt excludes metadata.
+Judge: rung 4, injection tests including zero-width, joining, tag-character, bidi and homoglyph obfuscation, role markers, URL reassembly and repeated calls.
+Result: the first version missed `ig\u200bnore all prior instructions`, held a stateful regex, and let several invisible characters through. The tests and the independent review found these; they are fixed and covered.
+Gap: the detector is a tripwire, not a boundary. It misses leetspeak, character spacing, other languages and paraphrase. A model that reads quoted metadata can still be influenced; the controls that matter are that it holds no authority and that the provider prompt excludes metadata. The module cannot prove an intent was typed by the user.
 
 **6. The suite is green.**
 Judge: rung 2, `node --test tests/*.test.mjs` and `npm run lint`.
-Result: 298 tests, 298 pass, 0 fail, 0 skipped (277 existing plus 21 new). Lint exits 0.
+Result: 319 tests, 319 pass, 0 fail, 0 skipped (277 existing plus 42 new). Lint exits 0.
 Gap: tests are local and deterministic. No provider call is made by the suite.
 
 **7. OpenArt accepts a signed upload.**
 Judge: rung 2, `openart_upload_sign`, resumable PUT, `openart_upload_metadata_get`.
 Result: size and dimensions returned by the provider match the source.
 Gap: the provider CDN host was blocked, so no byte-for-byte round trip. No generation was run.
+
+**8. An independent reviewer could not leave the first version standing.**
+Judge: rung 4 plus an outside reviewer: a fresh-context agent was given the diff only and told to break it; nine of its findings were reproduced independently before any change; its repro scripts for eligibility, jobs, streaming, prompts and transfer plans were rerun against the rewritten module; a 200,000-case differential fuzz compared the derivative validator with an independent schema evaluator.
+Result: 16 findings (2 high, 9 medium, 5 low) against the first version. After the rewrite the rerun scripts show the reported behavior fixed, except tripwire misses that are documented residuals (leetspeak, character spacing, other languages, abbreviated phrasing). The grant scripts target the replaced API and are superseded by regression tests. The fuzz finds 0 inputs the runtime accepts that the schema rejects (57,845 before). An earlier version of this receipt (commit 36cec21) reported 21 new tests; that count and the module it described are superseded by this review.
+Gap: the reviewer and the maker are the same model provider, so this is not the provider-independent review the estate's PR rules ask for before merge. The remaining open item is leetspeak, spacing and non-English phrasing in the tripwire.
 
 ## Not tested
 
