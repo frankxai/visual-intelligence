@@ -1,0 +1,1339 @@
+{
+  "repo_path": "C:\\Users\\frank\\starlight\\worktrees\\vis-cast-registry",
+  "repo_label": "visual-intelligence",
+  "generated_at": "2026-12-01T05:19:15Z",
+  "duration": "4.8990355s",
+  "extractors": [
+    "manifests",
+    "mdintent",
+    "python",
+    "typescript"
+  ],
+  "explainers": [
+    "cycles",
+    "layers",
+    "crossrepo",
+    "coverage",
+    "unused-routes",
+    "domain",
+    "query-loops",
+    "dead-methods",
+    "entry-points",
+    "messaging-coverage",
+    "god-class",
+    "hotspots",
+    "dependency-depth",
+    "exported-surface",
+    "complexity-outliers",
+    "intent",
+    "constraints",
+    "vendored-candidates",
+    "import-closure",
+    "package-metrics",
+    "dead-code",
+    "performance"
+  ],
+  "renderers": [
+    "llm_context"
+  ],
+  "file_hashes": [
+    {
+      "path": "docs/CHATGPT_ASSET_INTAKE.md",
+      "hash": "de7a4b7fac38c2a0a2bf4bbee4b7c67d0f238000769389428f0fad5a70cc41f3",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "schemas/vis-structured-metadata.schema.json",
+      "hash": "452bdc137b14622447f811af81ab50b4f9a4f2b5b0e1e12894c031c356ae2d90",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "scripts/build-flow-studio-cockpit.mjs",
+      "hash": "c5c5ec51d6d0def540d1f49c85fd5acc7174d9ad66dfd5a9f6283d14f24aa0f2",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "tests/vis-scoped-review.test.mjs",
+      "hash": "e29598121e941f1428d8aa2e292a7056642cf00a2d06036002838fe5f9392e6a",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": "core/vis-r2-dam-plan.mjs",
+      "hash": "175717292b61daf1f716e9967c2abf1d70d2059877c6ef3c03c702fc3d65a518",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "docs/review/SCOPED-REVIEW.md",
+      "hash": "16d91f061274d6f249182dc2795931dbca36b46f589c089449776628dbd7a475",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "tests/vis-r2-dam-plan.test.mjs",
+      "hash": "35cd8cdff92ad6b708551716d3d39665bd53f7af0d7888aa629279a1fafba9a9",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/setup-task.md",
+      "hash": "e18046fb45cc213652c2a0a0b906e2c1164765493113706a746a4890554b7e14",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "core/adapters/cloudflare-artifacts-adapter.mjs",
+      "hash": "86c27574ca922be60d376eb2425706513018c5e28f53bddbb85169cdf0e0b81e",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "platform/release/validation.json",
+      "hash": "55a537c903a1a5da42feca4a593206055eb5e5f7fd32de9f4c5d48564b5f45f9",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "tests/upload-gates.test.mjs",
+      "hash": "5b9606153142268374386600697aa20d4379a9cc68b68cadf488c7d50217c01c",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": "tests/vis-library-server.test.mjs",
+      "hash": "ee653974c820e281b44a51186ba919d985574a312a500c55de98a446b6d92adf",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": "docs/INTEGRATIONS.md",
+      "hash": "1cfb337f72e6bc1c6f34bbab590334d76a7caffd0babd299822846addd3aa349",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "docs/character-canon/Character-curation-and-standards.md",
+      "hash": "c011297ece203c36efaac70dc7572c9f2ee2ba2ccab5be482298da37de600b96",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "platform/migrations/20261118_vis_review_receipts.sql",
+      "hash": "edd45563fc16b893f0c2a9c66dde15c43c44d2ca6359d4531d2e564a17e42da6",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "tests/fixtures/review-workspace.mjs",
+      "hash": "e369ea9566105ae261d8e2b8240e50abb52b24421e967d5bece6c3dfab2575d0",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": "docs/GITHUB_ISSUE_SYNC_REPORT.md",
+      "hash": "a82cab69bf7bb31b6fa5e5c6b9e146b04de7fcd005c7e49a7008b9b124e5910b",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "docs/character-canon/perplexity-r003-handoff-20261110.md",
+      "hash": "4a0f6ce7bd6190e428dee4dc1c18da655871a584b7089428b644cf107803f18f",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "scripts/absorb-ledger.mjs",
+      "hash": "e4aa425e1a262371845dce0192594d923bb882b20861ced3a1de6cc85b1631b5",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "tests/character-resolver.test.mjs",
+      "hash": "07cfa5bd91c46368e577968038d2a027705b0b7c0bc6070639f4be9ddff52c0e",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": "vitest.txt",
+      "hash": "ada1ac1fd4efbe8063b1de950b1924476ca975a9c849823005f2b53c41273b06",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": "docs/IMAGE_CAPTURE_PIPELINE.md",
+      "hash": "3e90b25a6ccd6f4fae086c9322adf329afc80b50fc3169c68538a281d2f68737",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "docs/PROJECT_OPERATING_SYSTEM.md",
+      "hash": "2210d427f126d6139247b0606ee69618bb6e3ce7a4c39c5d819194172cc22438",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "docs/character-canon/figma-ingestion-2026-11-12.json",
+      "hash": "bdcebccb04e634bf729e6b8ab13fac7340f94fb453cf1320ec2f78e1407dfb00",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "tests/cast-registry.test.mjs",
+      "hash": "0d8159d33875c7ac01ba4608b3b69d3e1e687e6a5e961232da6084780bac8f9e",
+      "mod_time": "2026-12-01T04:12:14Z"
+    },
+    {
+      "path": "tests/vis-lifecycle.test.mjs",
+      "hash": "185eab57d6c2e85c55618ff40f6f62b2ae9465521202b24acd209b1c6ea6f500",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": "web/review/index.html",
+      "hash": "d51c5a7e54a9ca9c0eb689dc4b7ac9c57b6050ff035641c730c873644f1f971c",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": "workers/vis-media/src/index.js",
+      "hash": "f010cb4b56f877b36afb22d43937a5740a2742071e6d6bc2809592129c874294",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": "scripts/project-status.mjs",
+      "hash": "8947f3e7403ba369717ae5ef783a2db29409c082939fd495852e6f82690a9c67",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "tests/dam-keep.test.mjs",
+      "hash": "cc36aca50890a5b14a566f3f75b85f49c1017f3f7d25bc7d81bcfb15b4b25f1f",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": "tests/image-capture.test.mjs",
+      "hash": "4ab427ef228b47bf3de9d07efff6195675fb6bf24195341ee0dd25f5b7b5c259",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": ".github/workflows/dashboard-browser-tests.yml",
+      "hash": "f3da06e79da2561a7b50a66907b838b13c2d712eae80fe315a3c9c75a1c38f25",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "docs/character-canon/STUDIO_OPERATING_MODEL_2026-11-30.md",
+      "hash": "25b4da761cbaf1441332a2d0403332d06dde08f033595e7287cb0479dd7c3a79",
+      "mod_time": "2026-11-30T23:24:36Z"
+    },
+    {
+      "path": "docs/character-canon/source-map.v1.json",
+      "hash": "35d95b3bacf91d3de55eb6126a9672e9600401586d245d095ca835b2f80ae325",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "n8n/weekly-visual-audit.json",
+      "hash": "fe12b4b82d4e89f8b96dff12bc04afa833bf89d518c0f57c3cd6983e0df00448",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "scripts/asset-coverage.mjs",
+      "hash": "d7d977542b2f6d760a6116ab2b67c9d6fc5550e9dc334438c884c29679af2f21",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "scripts/image-capture.mjs",
+      "hash": "32d89427581b3729aa1787c2af5a2c04f6272efce103a1f2789258f019147ad0",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "tests/browser/vis-review.spec.mjs",
+      "hash": "3c4eae92140d7f3b229106758803036584df089d6417e8a335a2195f759e7a85",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": "tests/fixtures/character-manifest.synthetic.json",
+      "hash": "41cac182779d8b79a6add1a3689da59d8a3d408b69923a8930780e6fc3400b86",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": "docs/character-canon/identity-source-projection.v1.json",
+      "hash": "ce076562b1d8b6912b31b120acab126a3f16931422d9a632fbbb7f2f7be31201",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "tests/vis-placements.test.mjs",
+      "hash": "f2864a3ef3de210f4aaaeb1a8ecca7ab9067f32265d549844cf5c6ea7c698c94",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": "tests/vis-transform-and-worker.test.mjs",
+      "hash": "395e034bcf51fab6acb7fbe6de17ada1fefa5cd87a976c70de1233c7c236f581",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/weekly-review.md",
+      "hash": "c739220de1bc531842f3853274514b3e5119046acac16df361ff8e1920c25483",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "docs/EAGLE_PARITY_ROADMAP.md",
+      "hash": "a2112421a32f39233e07bbddeb8933b114079af245656c9b4588aeea0cd0c6ed",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "scripts/check-identity-preview.mjs",
+      "hash": "3df21b667b21d8447c78d6f862a3f9ad85804dbad2dcd467e81cacc323329ecc",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "tests/visual-identity.test.mjs",
+      "hash": "56ff08cb03379bcf16e3f1f4fc15f6865626b80fc782723951e0c74e80addebf",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": "core/character-cache.mjs",
+      "hash": "c3d7b0c739ad5891bbeb7d4343d3e51f58a0fe4045ddc5eb3baf315b7b85f156",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "docs/character-canon/figma-ingestion-2026-11-12.md",
+      "hash": "752a35a311c3cd1fc2fba80343c768600273b3c9b53f4f13b6285e38ad10c717",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "scripts/export-domain-placement-pack.mjs",
+      "hash": "17e702dc1dd383afaec638d024151f9164befd3d11059983bd6ecf9290b1f1d9",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "tests/browser/vis-dashboard.spec.mjs",
+      "hash": "8e856e977d0edf9114abe3d2de6d1b1c78e6e1e28031418482d01610b6d9ab93",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": "bin/vis-catalog-gateway.mjs",
+      "hash": "5ad276733af06f166a69ae3131addccb5aa45aa8d75167714195e9860afcfbb9",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "docs/LUMINOUS_VERCEL_AND_CLOUD_DEPLOYMENT.md",
+      "hash": "8813c9986e9fa375caf9030c2c953331c58ea7e8cacca5217ca866288f0aa692",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "scripts/vis-observe-publication.mjs",
+      "hash": "b569e36d29c9da303839d602163d5a809522373c35e0fbf86772ec7105590d10",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "tests/vis-catalog-gateway.test.mjs",
+      "hash": "73a1328e3996878ff65f6ff7c6b01e9033cee09c1e4ea72e34660c78436adfe8",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": "schemas/curation-packet.schema.json",
+      "hash": "5d971f80f8af55761ed290eb2650ea441ac91b8de754ddba4942445ea253eac7",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "docs/ARCHITECTURE.md",
+      "hash": "b3243024b2256d344bd128483232b114c0d336e65ba49e57e7c2cc72073a516d",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "docs/asset-os/PHASE0-REPORT.md",
+      "hash": "6f84d25a5df5aaaab93d033d846f3daa5cdf0f330d7d61c680c0c5470d8eae86",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "scripts/vis-record-critique.mjs",
+      "hash": "bb6628c17b72b2d20adba7158b08318d92d95b397ea53a82200591ee99f56433",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "web/review/app.js",
+      "hash": "8a264a2cad707ceba07831f5a360e7e27dde3488cb1d512ce6936623ee9bf9cd",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": "core/vis-placements.mjs",
+      "hash": "3a2b09c635fb35e007613d7976c02ad965e1dac1d2aa94e3487e0e3454d43d34",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "docs/USER_WORKFLOWS.md",
+      "hash": "a59af978452de57df8b27ac4579ac0dd230891f6dc75a3c78997b8205db6b9c4",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "docs/character-canon/sprite-origin-catalog.v1.json",
+      "hash": "e90cf132a3c53b68fc63ea7bc53cd97064a113a05a18db7472fdfff5429a48c4",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "n8n/visual-audit-webhook.json",
+      "hash": "37c96d15d843dad79a6fa97c64cb028982ef81ea3e769f86c0a782633e3185bb",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "schemas/vis-image-capture.schema.json",
+      "hash": "08a9e842110b1330e4824408e49b19325c7bc3185a55827d36a211b34187875f",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "docs/OPEN_SOURCE_TECH_RADAR.md",
+      "hash": "8915f7e453a7e6a92ae8a87376d32c37aaeabe0df474987d4e7954d2e9f04153",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "tests/vis-library.test.mjs",
+      "hash": "e4fa74e772ed807927372ad77288991660f1f1e2ea5c57cbd3a5691bc2aed247",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": "tests/visual-truths.test.mjs",
+      "hash": "7171247c50134c42ddee1f05f054a0ae53271a84d093d875a9a5e987c8ffded8",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": "web/identity-review.html",
+      "hash": "53f70b6aca721ce4ae36e194585dc826dd26655c82cf765d7d14c3c515629f40",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": "schemas/vis-runtime-image-capture-input.schema.json",
+      "hash": "39facfa97858f636aff0205cc78a2be06a834deb2029c180073cc600adcab1b3",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "scripts/audit-visual-health.mjs",
+      "hash": "177554f6a45bd278fe5c994a7d8bccfc47fc493956a59e96df717f4590b81348",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "scripts/ci-comment.mjs",
+      "hash": "be955e8d662e207a5fc2c3f3309de836910fa37e997df96bc029153c975985e7",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "tests/vis-feedback.test.mjs",
+      "hash": "7687be2b84c80edbecc14db14d3e22e063cc4336f079054a2ceec664355d559d",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": "CLAUDE.md",
+      "hash": "72d54a48c200918e5806c4a1d44585c27f144107539456e7a33183b352ff55e3",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "core/vis-intake-contract.mjs",
+      "hash": "db602893de2319c46cf9c39d959b56ca1a2d3ba548ac2ea4f823c992d40c6e1b",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "docs/VISUAL_WORKSPACE.md",
+      "hash": "f0323c5e37e0be2fa4a449d000d3cc7ad862d327480bc6fc097abf68a91bc552",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "n8n/README.md",
+      "hash": "fdca499cd8e6142683c7b96dcbc8f42226558f529b004e9293843dc4b1ddc37b",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "AGENTS.md",
+      "hash": "009aac6747b46f1f383f6ef25c115501f0ca282ea462626c86f93f9b6c84c20f",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "core/vis-dam-layers.mjs",
+      "hash": "ec9b30407a741741953e12292efa1af8e9572d3fef344b99a6ce135a75c06e66",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "platform/release/PUBLIC_RELEASE.md",
+      "hash": "be16a4bfcdc767627ea84340b1abb7e58b35a3a376817cf26ada5fd1de436bbf",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "scripts/evaluate-and-export.mjs",
+      "hash": "00c964d5a0e77066042c44ff58fc0762a55d1c046fc88962d81f3d1aa707ef55",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "templates/brand-visual-dna.json",
+      "hash": "4f3e74b6b11ad2a67574c557908b0cce2189975f888e295d48d440eb7b2674da",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": "tests/vis-library-mcp.test.mjs",
+      "hash": "83c1a117c0e0ff776ee7fb53b9f4d3dda83df0c2160093879a35dd349f836af1",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": "platform/migrations/20261118_vis_human_review.sql",
+      "hash": "5e15f7949fde399bc8f9a66d71d228d395573462a221edef9133c7f9c1953b48",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "platform/migrations/20261118_vis_identity_decisions.sql",
+      "hash": "d95d291c778abb65139980c3b30df9125eef7560d73348e1b0d24fc39db3550a",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "scripts/chatgpt-evidence-intake.mjs",
+      "hash": "7dca4ab7cd53f5b236bce3aceb1e84c91fdba34221457756665bf85959a0e953",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "tests/asset-coverage.test.mjs",
+      "hash": "61ab24a2d06b429b1c369e7eaa456bc6eaf57d8c7ce1a20694fb49371030f28d",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": "tests/vis-placement-pack.test.mjs",
+      "hash": "9c784a708c65da6ff9682156e484e17c86a0c5291a78364df734a8b239d8ea42",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": "core/adapters/workspace-catalog-adapter.mjs",
+      "hash": "1c0b4acf1ab9fd020fed566f89f20cd21b774d1f253d2e082630f3d74afe45de",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "core/placement-studio.mjs",
+      "hash": "b5a7504e486109229e2493e737ce077031c61eed12115fdbba2ba1543bd68533",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "docs/CHATGPT_PROJECT_INSTRUCTIONS.md",
+      "hash": "6fa4948ab2fc9e0335a81ee6a5b2108ffe650d9c695f60eafdbe76bfaaa0c6c9",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "schemas/asset-action-recipe.schema.json",
+      "hash": "7a1d0e01ecf3b835973047086eab15b03db832af08ea2beda4c1a510ae5e2430",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "scripts/attribute-brands.mjs",
+      "hash": "48a3da0647f35f19de26203d5af7813458e3624f3ecf05313c9a44a965c8bac6",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "vercel.json",
+      "hash": "fa07c001dbd945ff7b4fb7911c2b54f8d9a08c2216c54cb2feecccdd259f698f",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": "docs/CHARACTER_RESOLVER.md",
+      "hash": "2bcfddf79fd2cd3e6b45e76dcdd82b9e543b2f5b773594d06d2be1ddbd53b4f3",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "docs/PROGRESS_REPORT_2026-06-26.md",
+      "hash": "0f7773bc50d8015c6b9d8bf9d0ff9bd78b80c58dde82a6e633095740475813db",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "tests/api-taste.test.mjs",
+      "hash": "3c00c2472c201f377cf70d27e840246d573c7d0a0ca8264e5ab6f2ec2b7e524f",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": ".asph-wip/asph-2026-07-07T23-44-35.patch",
+      "hash": "55ae0678b02eb255281219a260b0f5874a12f242f7ace9b8f44a4d7d575ad83f",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "core/visual-identity.mjs",
+      "hash": "1a4f308f5bc3fc919739c020a079af2a9096d6caac66bee26cfac15b67b1ba56",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "scripts/scan-visual-registry.mjs",
+      "hash": "08bb91c656a9a72b148b9751ae730b1ef279dd5d6206e660c52398d7b316f365",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "tests/google-drive-and-artifacts.test.mjs",
+      "hash": "7bfd61c208b29714ec1ef3bfa6cf316ffb664b4b84b2f6bf3a389121849875f2",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": "tests/placement-studio.test.mjs",
+      "hash": "9e590204d84175ea65110ddcecd595e7b5cb3a465d41a1e57d17fe828132feda",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": "web/visual-truths.mjs",
+      "hash": "1eba7643dde1334509d57930baceca7bcd8e721f9afd8a23f76a1abdee5112b0",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": "docs/character-canon/cast-registry.v1.json",
+      "hash": "1e3e4a868ae5549613f7059befe538080eb579ca4f70734d67355d7667eb295c",
+      "mod_time": "2026-12-01T04:12:21Z"
+    },
+    {
+      "path": ".claude/commands/vis-scan.md",
+      "hash": "409f184b7a0c3cb552e2fbd6362ccefe9b5033e93d9fbb6cb94b8af6b443d292",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "core/adapters/runtime-image-capture-adapter.mjs",
+      "hash": "0fb7ce1fd0b8a88422396cb7de845d2d3aa19e551e0b3f057a0705b80f55b129",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "core/adapters/upload-router.mjs",
+      "hash": "b0a43318a8bc236c139004e97cdcdcad918ed89698b6516c0592576563b4d38b",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "docs/character-canon/QUEEN_CROSS_SESSION_CONVERGENCE_20261110.md",
+      "hash": "dc290a5f22613a32e47b36c3d3bd94c8045ed624793e74c18bb9f212232f9ed5",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "pnpm-lock.yaml",
+      "hash": "f3aafbffe6eaac7dcc5b6b3f6f93d71d5df267738f77fad7a586f89edbb7dfd3",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "docs/VIS_TASK_REGISTRY.json",
+      "hash": "ab125a1a1774ebd82d7d31f96854cfcc8ad788f736b2f573e4a5960c34440449",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "docs/asset-os/asset-audit.sh",
+      "hash": "d25af6e158378485f4ed2e78cd3e2daa9198330e1a1d6363a6fc0218158f6849",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "docs/character-canon/FIRST_LIGHT_LIVING_COLLECTIVE_RECONCILIATION_20261111.md",
+      "hash": "1fd8d3802d530b18cf94a78cfe1bc365c08d71ac6d28796cce1764aab8c1f8d8",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "scripts/search-brand-archive.py",
+      "hash": "fc5d2db144bfcbca46e417773017d0934f89909760777090da758ee979bc08d4",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "tests/browser/identity-review.spec.mjs",
+      "hash": "5e1d86d7eb1a8fd55b79e72f3ca8562428d6792e499977ab5a61e3e6654c83ec",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": "vis.config.json",
+      "hash": "a4f4aa0dcbe5fcbc7e5b2982b6722dd95272f3876df12fd92ddbbc3a33cac837",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": "docs/SETUP_RUNBOOK.md",
+      "hash": "535b6ddfdd02b2bfeb2f6184c46cc112ddeac71b2e13e8348d1b8309d04df5c9",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "schemas/asset-derivative-plan.schema.json",
+      "hash": "f38b04510d905d1f909fc085aefd78aeb23ff01a27caa14e4367d01aec307116",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "tests/living-design-scripts.test.mjs",
+      "hash": "3855222a7e39339e8a487e9bdccbf785fdeb02ed2a84bd72c6b57eafbbb81153",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": "core/adapters/supabase-workspace-catalog.mjs",
+      "hash": "b54686734afa8ae7c93394a7e0be2e124f230033e5c29ff6cfe691785375f583",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "core/vis-transform.mjs",
+      "hash": "d5e1bd590d67e024965511f65881bfd578570a9f002f3ad4ae98aebf3e7369d5",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "docs/character-canon/FIGMA_DRIVE_VIS_ASSET_ESTATE_DECISION_20261110.md",
+      "hash": "35d233327220e9f03db26c18a07c6e715f82813a4decd203bea8883f220b821a",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "scripts/update-first-party-rights.mjs",
+      "hash": "295bddc8914eb7c7efb9b0212e797d396bf9873150e1231f28db4e62f986b18a",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "tests/blob-keys.test.mjs",
+      "hash": "0d467435343ae89862b98f8026c5276ae29ee3217790b746902e15aae9c3df31",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": "tests/fixtures/character-manifest.harvest.synthetic.json",
+      "hash": "5d1ea7fcf839cd71698c194b44ed825d47350e4e2c80f451c4fc11f33b225e22",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": "tests/usage-guard.test.mjs",
+      "hash": "46831122443cbd33909c7ca37c008d10a3abb8db9164e6429fe073493b707547",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": "docs/RESEARCH.md",
+      "hash": "56b4eee2c475021547bfc85da69448752af6d2f9de96bbcca7c0473cb8cd1f61",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "mcp/vis-http-gateway.mjs",
+      "hash": "1aac9a5b04ecde2714227e5ef8214f963a1f33336fc339c2a8e50f1c360c5bfb",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "tests/vis-core.test.mjs",
+      "hash": "f1a8b754517330180cbb47faa9b1f024afbd84c7ff8c257c9577253561c07f8b",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": "core/adapters/image-capture-adapter.mjs",
+      "hash": "7f8709b95ea11677edf8e1dc2275c3016139bb3e6447c794405d77ed2259b1b1",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "core/vis-lifecycle.mjs",
+      "hash": "5df1e1d3ef1f8dd2a4add092db4c432597acde368fb2d6a95a94631f5b5ad0a0",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "core/vis-storage.mjs",
+      "hash": "eb0122f4abac70b519e751ea8a25f4f19c396887888a0242c30a0cf3500b7d73",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "docs/character-canon/production/V2_TURNAROUND_PROMPT_PACKETS.md",
+      "hash": "9422720ddd7397bf814083f1800b7667c1dfd91ca74df7782a7f0c47720e0ae5",
+      "mod_time": "2026-11-30T23:23:25Z"
+    },
+    {
+      "path": "tests/vis-dashboard.test.mjs",
+      "hash": "5f35995eec4bc89fa56b8fb7ed4f9c72e102cd1b4a38ba4097041f80c746094f",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": "core/adapters/google-drive-adapter.mjs",
+      "hash": "e9e8725b4a47bf576559ed10a55ca276c7e39672e29d8d6b2411c89454b2c983",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "docs/character-canon/2026-11-10-cross-platform-reconciliation.md",
+      "hash": "d289c071166c9114b64d62ca3ed6098e270dd2729472a5724d2bafa76630d6ac",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "scripts/sync-github-tasks.mjs",
+      "hash": "8dfaf8359fbe727c9a3d364b0cbbcdbe567129744e0463b6c6efd7d51c5126c4",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "tests/api-feedback.test.mjs",
+      "hash": "6da4bfb5a1e6e8813ab2765a10c0de683d13ae849e73f5368cc8a29783550b97",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": "tests/upload-router-brand.test.mjs",
+      "hash": "7e0b1de3389fc13896a77bca4c09ff2a4f9e54434be38e0b0f8f850099e9a704",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": "web/review/style.css",
+      "hash": "084c6613e9153f051947d1ce9f4548da3994f1d177691f95abcdf16f887f6351",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": "core/vis-intake.mjs",
+      "hash": "9b3683b495d4cd1f5d6692e5503ca7481e9ef7152f49a4fef7d900a1ddde81fa",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "docs/CREATIVE_OPERATOR_PROMPT.md",
+      "hash": "6e037b87ec612e949f17f7ead461da91ea5b456a74765c6953bacde29f0c9190",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "docs/LIBRARY.md",
+      "hash": "6e55dfc1103ec95eedcdebe25ec3d5e332ae2ae74088609d018253a0157060ea",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "schemas/asset-annotation.schema.json",
+      "hash": "513545aeb91f5f7e4af43f922ffaf107d9bf8ebdea67961d7fde59dc662ad47e",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "tests/vis-storage.test.mjs",
+      "hash": "2be67aef216380f6c0b395fc9ff1f16e84bbd7dbb467a23f81815ab94aa466b1",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": "docs/character-canon/CROSS_CHAT_VISUAL_MEMORY_AND_NEGATIVE_TASTE.md",
+      "hash": "767d320099d4a980cbea118728833dfa71f7b60679484865e8f9ef65fe79321f",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "schemas/vis-provenance-sidecar.schema.json",
+      "hash": "a198d2c0294c101e11747f92432cb5c9d80e1ff08d8a30fe59dec4352a1d435d",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "web/vis-dashboard.mjs",
+      "hash": "fa6c6e37f1df438d201dae59bcf3d61a4aedc2693b2a93883994fdfaee0083b5",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": "pnpm-workspace.yaml",
+      "hash": "ac32da4674879516506d9c173bab34d7009615abb546713d01901e967e4d6bf5",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "scripts/vis-review-transfer.mjs",
+      "hash": "51b2a879bcac983b7126d41c4a212f0bf15ee3c2cf20825a39e7ecb008cf82be",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "skills/visual-canon-retrieval/SKILL.md",
+      "hash": "5b055ebefea824e0d61278da8a268e720b3c7d5a2d58e9a65c681fb08575538e",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": "web/identity-decisions.mjs",
+      "hash": "fb6c8b47e0a7aabc4f2ec017319a984095380f139fb07edda5188b15319cd600",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": "tests/vis-dam-layers-and-supabase.test.mjs",
+      "hash": "12da12ea7ffe00d1a21321768e1486cd4b5e61cd650a305473a956681c7f5027",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": "scripts/build-campaign-derivatives.mjs",
+      "hash": "0fcb815acf28c4f936f3ec2870cb4c1cd127ff69eb57afada657e5feecf1044a",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "web/identity-decisions.html",
+      "hash": "0ed8e4fbaf4f391195699b687afa201ab3dbc599fb2cb7b2481c7a56a01962c0",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": "mcp/vis-mcp-server.mjs",
+      "hash": "ae8e7ecd0ade52d878a31bb887bcc41dc044dd231d155f761a5552e704b832e9",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "schemas/saved-search.schema.json",
+      "hash": "73c631abb31147fa5ee93a4495f59c6009f5feacf6f1c65004400988a3ce6eee",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "core/vis-catalog-access.mjs",
+      "hash": "429bd5197ff46173484c222551447597ff653c5f75e1e1ec0b2b2d66c4b10e0d",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "docs/character-canon/VISUAL_TRUTHS_AND_SITE_EVOLUTION.md",
+      "hash": "22d2f5c74cccdcb7dfd5c820327496374c0ba34985ba2457c50f199ebfa8c308",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "docs/character-canon/production/CATALOGUE_EXCEPTION_PACKET_2026-12-01.md",
+      "hash": "604de7244f315d540f4efd578b2c4585cdb4bbafb1560958c535c8a21fbc868b",
+      "mod_time": "2026-11-30T23:23:21Z"
+    },
+    {
+      "path": "tests/chatgpt-evidence-intake.test.mjs",
+      "hash": "a614c9bb2f42d208925756258ed496cf3ac5006555d1ed88b6a5945e978e5e50",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/product-feature.md",
+      "hash": "cb309a5da122c85e7c53baf947153baa10859fb185d60fb38f2b993eff95bb41",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": ".gitignore",
+      "hash": "e0861279e4e475a2a8e040baccf2936c5a6c6f293c39279294d274e4a023a07f",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "docs/ASSET_MANAGEMENT_RUNBOOK.md",
+      "hash": "e723318291d0d80a4cc65c75dc642255304f59d7afbc3e9ee8b99e056ced804c",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "schemas/vis-transform.schema.json",
+      "hash": "9516a659c08dec460a96d7abf2a0bca3f5a69a85d3835c208e98ba1070f3504f",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "web/vis-library-server.mjs",
+      "hash": "67f3bdc5761f88ac3f0aa5a1b88942357c1e703b2b40530beabf893ae54b65cc",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": "api/taste.mjs",
+      "hash": "18b74d6aa1e9fa34e47092ce0100b77d561234956055a8de9b28b8af6ec05f03",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "bin/vis-character.mjs",
+      "hash": "bfed81348398726ce99489b4370cace04ce61e00947c4382a10e61b1cae6ad50",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "mcp/vis-catalog-auth.mjs",
+      "hash": "0c2c22f71f7e44de9439b7f4574a56e148f34d1f329379677948360033c23bbb",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/adapter-integration.md",
+      "hash": "5e2ca80e635fda834951f8e24fff82bddedad928003160497a34401e36238e6d",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": ".github/workflows/vis-audit.yml",
+      "hash": "878c0abffc7e0a96b1e3345936d1d04ea5b2b7f13816b8c0b20a263303364c5c",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "api/feedback.mjs",
+      "hash": "575a2f82bb66a4b2842a983e2efe349ab900b9fb2df5cec659ce98ad7abc75e0",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "core/storage-sync-engine.mjs",
+      "hash": "b009f2b60468a02a6fa33afd4f9b70058e1bdd1e34f12d1e7834693d98862a5e",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "docs/GITHUB_ISSUE_BACKLOG.md",
+      "hash": "c2b5c280ffb8f686122c072455d735a58b3d7cfa67852cd19b2b1db02823d27e",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "platform/migrations/20261128_vis_dam_layers.sql",
+      "hash": "2e02e822c958cf85d9dd2d05039ec25c0ad90cad8951b3da8c178acecd3e44db",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "schemas/asset.schema.json",
+      "hash": "d37d85d63e321d27750e6eae788d0bcfdf439b8ff5c15644716e2e16078818a5",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "COORDINATION.md",
+      "hash": "d3dbacd6cd82392c30f3469672af5cd13cdcace63079581d7564a73bb7face72",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "docs/AGENTIC_DAM_BLUEPRINT_2026.md",
+      "hash": "46cf262ea9f21edfa25f93529ecc17645913a717d3b0ecb2fc01b20d411078ee",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "docs/character-canon/VIS_DAM_AGENT_MCP_ROLLOUT.md",
+      "hash": "5b44f03427abe9bdc8b928c29503cef40f5ca02f4eafb0cbe8993ab2bdd6cf9a",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "platform/migrations/20261105_vis_catalog.sql",
+      "hash": "12985f1c0e813e454a6adc748c5a980d6d0756e43e7561b12ea52b0eb9a3039c",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": ".asph-wip/note-2026-07-14T01-34-00.txt",
+      "hash": "297db8584cf998c7f0f6c7c62139c8d6e41af73c865febbf36d9eb32fdea4b7a",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "core/character-resolver.mjs",
+      "hash": "10d5d88531a1cc38cb4fdedbd176d89b159370e0e5e68e724a0da366d06232ba",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "docs/SECURITY.md",
+      "hash": "9371bde8e9c68f080c8a6f45b1f383f5945ef3c541c2aeae70fd91018d9b7a8a",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "schemas/creative-vault-manifest.schema.json",
+      "hash": "7fc32839678fbef2cfc0c50c1467faec6ed0e995e494f270976d60f1f72ebd06",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": ".claude/skills/vis/SKILL.md",
+      "hash": "98bdd286e135f9a5b815fe8c55c3c4af23dcf605c2f6415ca2719a33ca1a2000",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "docs/review/identity-unresolved.png",
+      "hash": "4455dc73f2aa2f6af83091fd7b215c154e2831708a7f26a2d9765c0e8f5f088e",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "schemas/vis-review.v1.json",
+      "hash": "0b73742f55071e0b99c58c029ecfeffceba615de106455ec2b464d730c667df0",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "scripts/vis-sign-scope.mjs",
+      "hash": "f8db55d5bb569a080f7109007969bf89448fdcca383fccc75b20e97cdc6b5618",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": "tests/browser/playwright.config.mjs",
+      "hash": "df87286ba1933f73a16492a588c49843c521c13c1b09560f1f8b056e80a6a1d7",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": "docs/character-canon/character-curation.v1.json",
+      "hash": "8a5b43f1c3cb9e872b3ca75fe726ce07b2d6ee35031fcc236822133559bc2ebd",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "schemas/provenance-event.schema.json",
+      "hash": "171f9ccc8bdb5455ed3af90ac344bac2a966369a0ae97486fb211c746e8a5a72",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "tests/storage-sync.test.mjs",
+      "hash": "6a295d2d9f0319a28f3834496c7b4178e982c78340e5e4477d9b9184cea067f4",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": "LICENSE",
+      "hash": "c3d99bb64fa820e98f4174aeb7b42541062a627d7307a9039b0ce5d7f6157842",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "bin/vis-identity.mjs",
+      "hash": "47a1308f9499480bceaede488b0752474968995120cb2d1ea3bded75c6ad472b",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "bin/vis.mjs",
+      "hash": "25b08c2dba672ae0e94ab821c952da95aa1055a27d983c2d620662449b620c3f",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "core/vis-library.mjs",
+      "hash": "6090445f0dacc4bb5aec9b5ab8a8cd0db0f7f5999d61ca5f4b18d0ab5ad6ec06",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "docs/AGDLC.md",
+      "hash": "9415863f9cbb9e85e88380da4eeffb28fa7e65515ce52538ddb54a560537b6f2",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "tests/duplicates.test.mjs",
+      "hash": "d647ba9bdcc770a72d571fd58643144608e1d02293fa4f2e4597ec882ac8ba77",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": "core/vis-core.mjs",
+      "hash": "85d4793898fd3c16875208cbb8e42a836191b9a48259a3769cd3eefd6c43a276",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "docs/LUMINOUS_ECOSYSTEM_PACKAGING_STRATEGY.md",
+      "hash": "4b1bfc7978341e79dfe86ffa0d1b8d3368b489e29942c99f88dafa85853c3045",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "package.json",
+      "hash": "304be463836235e1b17c833cabb0be8f5709afea2de44d54a8d849daf0806f14",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "schemas/smart-collection.schema.json",
+      "hash": "b334c93c4da53cb6c023f5e3b138a2d4f8eb157ff492c02699ad3cbcf9a94bc2",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "docs/ASSET_EXECUTION_PLAYBOOK.md",
+      "hash": "25fb91fd18d6460f0ed47da10646a8b58a1319fbeaa6f8e837022e558780841a",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "tests/vis-mcp-multitenant-isolation.test.mjs",
+      "hash": "5613895b6f25a2edde4258e768ddb91df89ff9af789fb874eb37036e08713745",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": "tests/vis-platform-catalog.test.mjs",
+      "hash": "67edd3c01b7fb7924576b12fc0e2717d8e5a4eaf6c4b6e335978960c06fc4edb",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": ".asph-wip/asph-2026-07-14T01-34-00.patch",
+      "hash": "abb9fd6beba09437a923969320cc0bd87a5d3902948869672a75677a1dc04f7e",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": ".claude/commands/vis-audit.md",
+      "hash": "118485052f5de64233f48da3ef39b1589c5276d56073b32d35a30e432d992a42",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": ".github/workflows/library-tests.yml",
+      "hash": "40e6d51b379a0183bc66e4dcfcbc506f7597ea39b82db03046c61673a1b8021f",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "docs/LUMINOUS_PRODUCT_VISION_AND_SPEC.md",
+      "hash": "b04280573b5764c38cf95d3afbd974e3fac9d668136cf2dd9fdec74e9ff40e13",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "workers/vis-media/wrangler.jsonc",
+      "hash": "7d03e81dafe4d2aa9034062d49abd34b3aa4c2fcef13c740f28696cdd37cd147",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": "core/vis-review.mjs",
+      "hash": "8beb4ef69d24867f37890d4cb3c3667737abe3e40d5ab095c003a3e909a38f47",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "docs/CHATGPT_EVIDENCE_TRANSFER.md",
+      "hash": "8a65842efa755be8b0cb66f4d85eb5c8d9223e5212a251e61309739fafb4e641",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "docs/GOOGLE_TASKS_REMINDER_LAYER.md",
+      "hash": "0c25385f565a894208fe30d3486ae2ded4b8197e24e308e07fa00fc82bbce5a0",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "tests/multisite-estate.test.mjs",
+      "hash": "d725a47303216a8075e17332e76692c3b0a5d0c433b5f7ef7681ac6bed4da41f",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": "mcp/vis-http-node.mjs",
+      "hash": "e483e52d4e4a495c10ab99e53254526a83d004adfef9a054ce471225f8fc2f74",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "tests/sprite-origin-catalog.test.mjs",
+      "hash": "de1cb263fb98625f12743af7ec445109dc7c1b198d94ae9b6da35af209f55782",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": "tests/vis-mcp-dam-parity.test.mjs",
+      "hash": "72b8ec690ed5e0f0bd2feaaf7cf09e685568f95d715b5415b3c467f059623e23",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": "core/adapters/ipfs-nft-adapter.mjs",
+      "hash": "8746127c7a2ea0aaf18ac72ecf63a0d0ee5b44a1473f7343657d09ee57d2f0f1",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "docs/LUMINOUS_NAMING_AND_TRADEMARK_ANALYSIS.md",
+      "hash": "9988971044b2ada41c394d78a788969d0cfb9f382acba5698101fe3ddcae368a",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "docs/PROJECT_BOARD.md",
+      "hash": "2dcd53b79f591b5f4058c7a59517616d7115acbf6fe46bdc5aa47742fd2852bb",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "package-lock.json",
+      "hash": "ed660e1c5c9fa5cfa6c8ca162f632e4baa0c0602dbdedfa0f700ee5dfef7bb39",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "tests/truth.test.mjs",
+      "hash": "e9e308737023b8004d8aa7521cb58ca0a1b2422953e5497c8b8c6beaaedca468",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": ".agent-harness.json",
+      "hash": "bb08ac8f81aec0146f230c05b914a129d064b34b30273c104f0f6f255dc3523b",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "docs/CLOUD_CONTINUATION.md",
+      "hash": "acdd0aee7a6fed6d190008ea79f78d7a08cb667bd0770ae169d8b849aac10e08",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "core/adapters/cloudflare-r2-adapter.mjs",
+      "hash": "fb1987768661c5e660c080691aeff25dc1c87bf007cf655ccebedf070455dd81",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "docs/DASHBOARD_REVIEW.md",
+      "hash": "77f6285e8ceef5d0b87cc9d5c83d1a1912ee8ea6b3341908426a46b0360c1e3b",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "docs/PRD_ARD_VIS_DAM_2026.md",
+      "hash": "d33a033f953a5310d3fb2d2f860c9b35a2c10d9ba22460e73ea58dc93d1d7d09",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "schemas/vis-intake.v1.json",
+      "hash": "f12c5c0421205091f5291f44cfa61bf131835a1c4e294851c61230c9b86dd361",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": ".claude/commands/vis-report.md",
+      "hash": "a075a12ef423ab22c4f4ebb3078892df8c6a9eeae05d13b41dde10b5313c284e",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "core/adapters/vercel-blob-adapter.mjs",
+      "hash": "588f063dac3de11aa44aeb5d579f026a847078383b3b138fc937e6d061303ecc",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "templates/asset-handoff.example.json",
+      "hash": "36ace5ffbc64a422824ddb11e1b885a4ec09041b36be879612b9026f9b33baef",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": "docs/PROJECT_STATUS_REPORT.md",
+      "hash": "9867ced133b8da2ce0c3c51e1ec9f8a3b6de697d1e887c10eb2ce5b7ee717eb7",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "scripts/build-web.mjs",
+      "hash": "fd8139bed892bb9f3e134f81b76e75280249f112f20a80af45a94ff27b97e5e8",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "README.md",
+      "hash": "5cfad4750bce4d5b3053df8c3d1d4d52a4903859c6d4283242ded13041ef3698",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "action.yml",
+      "hash": "e0836b88b1692e05a6b2384ad8402e4890b6b128cc6478025b8fc059f60a2e6f",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "bin/vis-report-html.mjs",
+      "hash": "e285d6db974795a57875384912da02cdc71bc37985d2a0013d86b1b5aad9b97d",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "docs/WEEKLY_REVIEW_CHECKLIST.md",
+      "hash": "c174024bf2fc5ca2d838980f7e17143ab375275b705435e4092aef56eddc8a9e",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "schemas/asset-color-palette.schema.json",
+      "hash": "d01ff576fcdff3e2e4878728ffe17bf7d6a0ca547057d88a809ead6b41fac044",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "tests/catalog-read-tools.test.mjs",
+      "hash": "d1d1fb1b112023192ee7793070ec9189b5353cc5dbb4841d690b8e4b477c20d2",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": "docs/LUMINOUS_TECHNICAL_ARCHITECTURE_AND_ROADMAP.md",
+      "hash": "f704ef8d2649acbb12526906cc5bc01ae5a8ea717cb0028650a1bf4762753032",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "docs/PRD.md",
+      "hash": "8790f319a13e3b86a1cb482431f051e900a0fa7029f7c1449630eb6ab4f0d063",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "platform/README.md",
+      "hash": "b6a271fbc843b72ee9d9c3053707d6d29f2b72e06c0bf52160a573b53221d0a8",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "vi94.txt",
+      "hash": "b16775362f6b3aae6f323f37a58e2bb24ccf5f3bfcae71cfca3fc2a524ab0906",
+      "mod_time": "2026-11-30T22:48:47Z"
+    },
+    {
+      "path": "docs/character-canon/HISTORICAL_VISUAL_REVIEW_EXTRACTION_20261110.md",
+      "hash": "f352e77c439ff88b9ea18e794cc6f8dbdeda32f1ee149d1dfef7c791894a4439",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "scripts/ingest-sis-public.mjs",
+      "hash": "28461ebe530879dd6cfb4c1f05ec6160ae837680c45bc8ffff1b32cead27656d",
+      "mod_time": "2026-11-30T22:48:46Z"
+    },
+    {
+      "path": "tests/runtime-image-capture.test.mjs",
+      "hash": "ce4b5699873c71018628a7ad00a264c72882f3ed1737341445a1553e12554565",
+      "mod_time": "2026-11-30T22:48:47Z"
+    }
+  ],
+  "fact_count": 2531,
+  "insight_count": 164,
+  "enola_version": "0.4.21",
+  "snapshot_id": "sha256:8595ba3b3206dd6f43e4594173d5eaf2e0b6ed634ee990b730334fd1f0ab56a0",
+  "git": {
+    "ref": "agent/claude/cast-registry",
+    "commit": "fc6ecc86822912969e09e0761f9e7c38ce0ea88e",
+    "dirty": false,
+    "remote": "github.com/frankxai/visual-intelligence"
+  },
+  "config_hash": "sha256:73d78ea79f51e19979d4c7d00bd9463ae684ebcb909116abad86675323c32c05",
+  "extractor_version": "v270",
+  "files_seen": 244,
+  "files_parsed": 184,
+  "source_bytes": 1933578,
+  "files_skipped": 1,
+  "skipped_sample": [
+    ".git (glob: **/.git/**)"
+  ],
+  "ignore_glob_hash": "sha256:7523cc6397a498e151125a682d28fbf6df20c6f51f6dfaf18fd8f5239a20d2d8",
+  "heuristic_insights": 163,
+  "coverage": {
+    "services_total": 0,
+    "coverage_gaps": 0,
+    "unresolved_edges": 0,
+    "extractors_reporting": 1,
+    "extraction_unresolved": 304
+  },
+  "census": {
+    "files_walked": 245,
+    "parsed": 184,
+    "excluded_by_ignore": 1,
+    "excluded_by_kind": 56,
+    "excluded_kinds": {
+      "(no extension)": 1,
+      ".css": 1,
+      ".gitignore": 1,
+      ".json": 34,
+      ".jsonc": 1,
+      ".patch": 2,
+      ".png": 1,
+      ".sh": 1,
+      ".sql": 5,
+      ".txt": 3,
+      ".yaml": 2,
+      ".yml": 4
+    },
+    "skipped_with_cause": 4,
+    "top_skip_causes": [
+      {
+        "cause": "claimed by typescript, no facts emitted",
+        "count": 3
+      },
+      {
+        "cause": "claimed by manifests, no facts emitted",
+        "count": 1
+      }
+    ]
+  },
+  "output_hashes": {
+    "facts.jsonl": "sha256:5b954cf28a9dd17b095f041dde45201bfc73a6570ec8878583ea34e5d21385fb",
+    "insights.json": "sha256:b99a856e6adc7f0da340497e1a6ef356e05d394b3f53737a08525aaf09d0f5b5",
+    "llm_context.md": "sha256:0276ef26b13e9c7b17f5482048fb7a4b28a1e03b0ef2f1ca4451ebf5da9fc3e6"
+  },
+  "unseen": {
+    "files_excluded_by_ignore": 1,
+    "dirs_excluded_by_ignore": 0,
+    "outside_graph": {
+      "imports": 409
+    },
+    "outside_graph_prefixes": {
+      "node:assert": 42,
+      "node:fs": 7,
+      "stream": 2
+    },
+    "dead_exemptions": 0,
+    "dynamic_feature_classes": 0
+  }
+}

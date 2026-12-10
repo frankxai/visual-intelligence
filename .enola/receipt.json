@@ -1,0 +1,106 @@
+{
+  "snapshot_id": "sha256:8595ba3b3206dd6f43e4594173d5eaf2e0b6ed634ee990b730334fd1f0ab56a0",
+  "format_version": 1,
+  "enola_version": "0.4.21",
+  "extractor_version": "v270",
+  "generated_at": "2026-12-01T05:19:15Z",
+  "duration": "4.8990355s",
+  "repo_path": "C:\\Users\\frank\\starlight\\worktrees\\vis-cast-registry",
+  "git": {
+    "ref": "agent/claude/cast-registry",
+    "commit": "fc6ecc86822912969e09e0761f9e7c38ce0ea88e",
+    "dirty": false,
+    "remote": "github.com/frankxai/visual-intelligence"
+  },
+  "extractors": [
+    "manifests",
+    "mdintent",
+    "python",
+    "typescript"
+  ],
+  "explainers": [
+    "cycles",
+    "layers",
+    "crossrepo",
+    "coverage",
+    "unused-routes",
+    "domain",
+    "query-loops",
+    "dead-methods",
+    "entry-points",
+    "messaging-coverage",
+    "god-class",
+    "hotspots",
+    "dependency-depth",
+    "exported-surface",
+    "complexity-outliers",
+    "intent",
+    "constraints",
+    "vendored-candidates",
+    "import-closure",
+    "package-metrics",
+    "dead-code",
+    "performance"
+  ],
+  "renderers": [
+    "llm_context"
+  ],
+  "config_hash": "sha256:73d78ea79f51e19979d4c7d00bd9463ae684ebcb909116abad86675323c32c05",
+  "ignore_glob_hash": "sha256:7523cc6397a498e151125a682d28fbf6df20c6f51f6dfaf18fd8f5239a20d2d8",
+  "output_hashes": {
+    "facts.jsonl": "sha256:5b954cf28a9dd17b095f041dde45201bfc73a6570ec8878583ea34e5d21385fb",
+    "insights.json": "sha256:b99a856e6adc7f0da340497e1a6ef356e05d394b3f53737a08525aaf09d0f5b5",
+    "llm_context.md": "sha256:0276ef26b13e9c7b17f5482048fb7a4b28a1e03b0ef2f1ca4451ebf5da9fc3e6"
+  },
+  "fact_count": 2531,
+  "insight_count": 164,
+  "quality": {
+    "files_seen": 244,
+    "files_parsed": 184,
+    "files_skipped": 1,
+    "dirs_skipped": 0,
+    "skipped_sample": [
+      ".git (glob: **/.git/**)"
+    ],
+    "parse_errors": 0,
+    "heuristic_insights": 163,
+    "coverage": {
+      "services_total": 0,
+      "coverage_gaps": 0,
+      "unresolved_edges": 0,
+      "extractors_reporting": 1,
+      "extraction_unresolved": 304
+    },
+    "census": {
+      "files_walked": 245,
+      "parsed": 184,
+      "excluded_by_ignore": 1,
+      "excluded_by_kind": 56,
+      "excluded_kinds": {
+        "(no extension)": 1,
+        ".css": 1,
+        ".gitignore": 1,
+        ".json": 34,
+        ".jsonc": 1,
+        ".patch": 2,
+        ".png": 1,
+        ".sh": 1,
+        ".sql": 5,
+        ".txt": 3,
+        ".yaml": 2,
+        ".yml": 4
+      },
+      "skipped_with_cause": 4,
+      "top_skip_causes": [
+        {
+          "cause": "claimed by typescript, no facts emitted",
+          "count": 3
+        },
+        {
+          "cause": "claimed by manifests, no facts emitted",
+          "count": 1
+        }
+      ]
+    }
+  }
+}
