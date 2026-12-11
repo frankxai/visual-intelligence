@@ -1,0 +1,3 @@
+# Creative benchmark laboratory
+
+Use ARC-EVAL-001.json as a proposed protocol. Existing VIS eval_record, generation_event and asset_version remain authoritative. Do not introduce a new database. Freeze exact reference bytes, prompt, output dimensions and settings; record provider-specific deviations. Three trials per route; blind human review, report median and range, cost per accepted output including retries. Missing cost is unknown, not zero. Never compare different task classes as a single leaderboard. R04 is a candidate, not canon. No provider runs or scores have been collected in this commit. Runtime integration and reference recovery remain pending.
