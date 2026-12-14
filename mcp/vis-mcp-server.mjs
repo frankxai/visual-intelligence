@@ -9,6 +9,7 @@
  * them on for a session and off again.
  */
 
+import { creativeTools, creativeHandlers } from '../core/creative-brief.mjs'
 import { identitySchema, resolveVisualIdentity } from '../core/visual-identity.mjs'
 import { characterSchema, resolveCharacter } from '../core/character-resolver.mjs'
 import { createInterface } from 'readline'
@@ -830,6 +831,7 @@ function resolveShaFromArgs(args = {}) {
 }
 
 const TOOL_CATEGORY_MAP = {
+  ...Object.fromEntries(creativeTools.map(t => [t.name, 'character'])),
   dam_capabilities: 'governance',
   dam_discover_tools: 'governance',
   dam_describe_tool: 'governance',
@@ -896,6 +898,7 @@ const TOOL_CATEGORY_MAP = {
 }
 
 const READ_ONLY_TOOL_NAMES = new Set([
+  ...creativeTools.map(t => t.name),
   'dam_capabilities', 'dam_discover_tools', 'dam_describe_tool',
   'visual.identity.resolve', 'visual.character.resolve', 'library_search', 'library_get_asset', 'library_find_placements',
   'library_list_proposals', 'list_placement_frames', 'compare_asset_placements',
@@ -913,6 +916,7 @@ const READ_ONLY_TOOL_NAMES = new Set([
 ])
 
 const DYNAMIC_CORE_TOOL_NAMES = new Set([
+  ...creativeTools.map(t => t.name),
   'dam_discover_tools',
   'dam_describe_tool',
   'dam_capabilities',
@@ -1282,6 +1286,7 @@ ORDER BY CASE kind WHEN 'preview' THEN 0 ELSE 1 END LIMIT 1`).get(assetId)
 }
 
 const TOOL_HANDLERS = {
+  ...creativeHandlers,
   library_search: toolLibrarySearch,
   get_asset_sources: toolGetAssetSources,
   get_asset_preview: toolGetAssetPreview,
@@ -1361,6 +1366,7 @@ const TOOL_HANDLERS = {
 }
 
 const TOOLS = [
+  ...creativeTools,
   { name: 'visual.character.resolve', description: 'Resolve a character name or alias to an immutable identity ID with sha256 editions, positive references, rejected lineages, source locators, and missing or conflicting references. Rights and approval are always unknown or pending. Read only.', inputSchema: characterSchema },
   { name: 'visual.identity.resolve', description: 'Resolve the exact owned master for a named use and channel. Unresolved blocks the workflow. Read only.', inputSchema: identitySchema },
   tool('library_search', 'Search the watched library (declared roots only). Returns hash, rights, rank, ThumbHash, location count, and open proposals. Read-only.', {
