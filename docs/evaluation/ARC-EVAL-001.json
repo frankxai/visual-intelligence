@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "status": "staging",
+  "briefs": [
+    {
+      "id": "image-continuity",
+      "routes": [
+        "ChatGPT Image",
+        "Gemini Image",
+        "FLUX"
+      ],
+      "reference": "approved character reference bytes",
+      "brief": "Same adult character performing one optical workshop task; preserve face, wardrobe and instrument.",
+      "gate": "Human continuity review; missing approved reference blocks run."
+    },
+    {
+      "id": "video-continuity",
+      "routes": [
+        "Higgsfield",
+        "OpenArt"
+      ],
+      "reference": "same approved start frame",
+      "brief": "Five seconds of one deliberate instrument adjustment, locked camera, no cuts.",
+      "gate": "Identity and object continuity; inspect first middle last frames."
+    },
+    {
+      "id": "vector-identity",
+      "routes": [
+        "SVG engineering",
+        "Figma"
+      ],
+      "reference": "same R04 candidate SVG",
+      "brief": "Produce monochrome lockup and micro icon without changing source paths.",
+      "gate": "Exact source path equality; render at 16, 32, 256 px."
+    },
+    {
+      "id": "physical-material",
+      "routes": [
+        "Blender Cycles",
+        "glTF renderer"
+      ],
+      "reference": "ARC-MAT-001 same mesh and material parameters",
+      "brief": "Neutral studio sphere and thickness coupons; fixed exposure.",
+      "gate": "Compare only equivalent render capabilities; EXR required for physical lab."
+    }
+  ],
+  "repeats": 3,
+  "weights": {
+    "fidelity": 35,
+    "craft": 25,
+    "continuity": 20,
+    "editability": 10,
+    "brief_adherence": 10
+  },
+  "required": [
+    "reference_sha256",
+    "output_sha256",
+    "model_version",
+    "prompt",
+    "settings",
+    "cost",
+    "currency",
+    "elapsed_seconds",
+    "reviewer",
+    "hard_gate_pass"
+  ],
+  "policy": "No paid run without approved budget; unknown cost blocks cost ranking; failed hard gate excludes production; missing reference blocks execution; no canon promotion."
+}
