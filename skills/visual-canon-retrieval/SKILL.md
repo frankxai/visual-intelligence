@@ -51,3 +51,14 @@ Record identity ID and variant alongside asset ID, version, and digest. Three ch
 ## Character resolver (name or alias to identity)
 
 Before an identity slot is drafted, resolve the character by name or alias with `visual.character.resolve` (MCP) or `node bin/vis-character.mjs --name "<name>"`. Set `VIS_CHARACTER_MANIFEST` to the authorised harvest manifest and, optionally, `VIS_CHARACTER_CACHE` to a local content-addressed cache directory. Use only `positive_references`. `rejected_lineages` (including Arcanea Fire and Unity v1/v2) are never positive references. `original` means recovered bytes only. Rights and approval stay `unknown` (vendor guests: `pending`, unofficial). Any `ambiguous`, `not_found`, `unresolved`, missing or conflicting result blocks identity-continuity generation. See `docs/CHARACTER_RESOLVER.md`.
+
+## Portable preflight for Codex, Claude Code, OpenCode, Hermes, GenCreator and ChatGPT
+
+Keep this file as the single workflow. Point agent instructions to it. Hosts using stdio launch node mcp/vis-mcp-server.mjs with VIS_BRIEF_EXPORT (absolute private VIS projection path), VIS_BRIEF_SHA256 (separately approved digest) and VIS_BRIEF_ROOT (reference mount). No agent supplies paths. These new operations are read only. Restrict host tool exposure to those seven for retrieval-only roles. The broader server has separate tools.
+
+1. Resolve the estate identity and character history first. Stop for unresolved conflicts. Never turn recovered bytes into permissions.
+2. Call resolve_brand, resolve_character, resolve_visual_family and resolve_composition_template. Require the exact requested edition. Call resolve_character_references, then retrieve_approved_asset per pin. Resolve each sha256 locator against the private local mount, rehash and attach the real bytes in order only on an authorized provider. No attachment support means no generation.
+3. Call validate_creative_brief with brand, identity, rendition, family, channel, font, action and ordered references (SHA-256 strings). The local preflight cannot grant provider, rights or publication approval. Attach the separately reviewed scene anchor. Keep proprietary assets private.
+4. Compose text with the brand renderer. Compare the output to the original at full size and as a thumbnail. Block identity drift regardless of score. Log new derivatives in VIS with the input hashes and receipts. Keep failed attempts out of positive reference sets.
+
+For Projects without MCP, upload the approved files and export with the same digest, explicitly attach the references to the generation request and follow this same sequence offline. Never claim access to prior-chat images. See tests/creative-brief.test.mjs for the projection shape. Do not use the test fixture as canon.
