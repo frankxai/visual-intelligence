@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/frankxai/visual-intelligence/schemas/vis-derivative-edge.v1.json",
+  "title": "VIS derivative edge (reference-conditioned generation)",
+  "description": "Child bytes, the exact parent versions that conditioned them, the grants that authorised each parent, and the generation job. Rights and approval are always unknown and candidate; promotion is a separate human event. Complements vis.intake.v1, whose single 'parent' cannot express N references. core/reference-broker.mjs validates records against this file, so the two cannot drift.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "workspace_id", "actor", "child", "parents", "generation", "status", "created_at"],
+  "properties": {
+    "schema": { "const": "vis.derivative-edge.v1" },
+    "workspace_id": { "type": "string", "minLength": 1, "maxLength": 256 },
+    "actor": { "type": "string", "minLength": 1, "maxLength": 256 },
+    "child": {
+      "type": "object", "additionalProperties": false, "required": ["sha256", "bytes", "mime"],
+      "properties": {
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "bytes": { "type": "integer", "minimum": 1 },
+        "mime": { "enum": ["image/png", "image/jpeg", "image/webp"] },
+        "width": { "type": ["integer", "null"], "minimum": 1 },
+        "height": { "type": ["integer", "null"], "minimum": 1 }
+      }
+    },
+    "parents": {
+      "type": "array", "minItems": 1, "maxItems": 16,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["sha256", "version_id", "role", "grant_id"],
+        "properties": {
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "version_id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$" },
+          "role": { "enum": ["image_reference", "style_reference", "character_reference", "person_likeness", "brand_reference", "artwork_reference"] },
+          "grant_id": { "type": "string", "pattern": "^[0-9a-f]{32}$" }
+        }
+      }
+    },
+    "generation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["provider", "model", "provider_job_id", "job_key", "prompt_sha256"],
+      "properties": {
+        "provider": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "model": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "provider_job_id": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "job_key": { "type": "string", "pattern": "^job_[0-9a-f]{32}$" },
+        "prompt_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "prompt_ref": { "type": ["string", "null"], "maxLength": 512 },
+        "cost_micros": { "type": ["integer", "null"], "minimum": 0 },
+        "currency": { "type": ["string", "null"], "maxLength": 16 }
+      }
+    },
+    "status": {
+      "type": "object", "additionalProperties": false,
+      "required": ["rights_status", "approval_status", "storage", "publishable"],
+      "properties": {
+        "rights_status": { "const": "unknown" },
+        "approval_status": { "const": "candidate" },
+        "storage": { "enum": ["pending_archive", "private_archive_verified"] },
+        "publishable": { "const": false }
+      }
+    },
+    "created_at": { "type": "string", "format": "date-time" }
+  }
+}
