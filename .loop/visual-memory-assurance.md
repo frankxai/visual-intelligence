@@ -15,6 +15,7 @@ units:
 - [x] Second adversarial review of the rewrite: 16 findings, reproduced, fixed — PASS (rung 4, review N tests) 2026-12-22
 - [x] Resolver over signed review receipts + pinned consent sidecar + check command + runbook — PASS (rung 2 runbook dry run, rung 4 tests) 2026-12-22
 - [x] Full suite + lint — PASS (rung 2, 347/347, lint exit 0) 2026-12-22
+- [x] Reopen #107, request Codex review; 2 P1 findings reproduced by failing tests and fixed — PASS (rung 4, 349/349, lint 0) 2026-12-22
 - [ ] Photograph criterion — blocked: needs a consented photograph plus consent sidecar (F13)
 decisions:
 - Extend VIS, add no service: no requirement needs a third registry (ADR D1).
@@ -22,4 +23,4 @@ decisions:
 - Report, do not patch, findings in starlight-dam and gencreator.ai PR #425: other lanes own them.
 - No R2 writes, no rights or approval changes, no publication: issue #41 gates.
 - Detector is a tripwire; boundary is authority (agents hold handles, not bytes).
-next:        Push, reopen PR #107, request the Codex review on the exact head, answer its findings.
+next:        Answer the Codex threads, re-request review on the new head, act on what it finds.

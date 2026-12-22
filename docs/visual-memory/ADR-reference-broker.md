@@ -28,7 +28,7 @@ The model sees `ref:<first 16 hex of sha256>`, measured facts (dimensions, revie
 
 Consent is data and is never an argument an agent can set. `core/reference-resolver.mjs` builds the broker's input from VIS records:
 
-- Approval is a signed `approve_use` receipt whose destination is `provider-reference:<provider>`. The stored signature is re-verified against the current review policy, a live clearance is required, and any later archive, delete, restore or revocation voids it.
+- Approval is a signed `approve_use` receipt whose destination is `provider-reference:<provider>`. The stored signature is re-verified against the current review policy, a live clearance is required, and any later archive, delete, restore or revocation voids it. The resolved record is good for that provider only, even when the sidecar lists more.
 - Consent is a sidecar (`vis.reference-consent.v1`) named by that decision's `consentRef` as `consent:<id>#sha256:<digest>`. The signature therefore pins its exact bytes. Editing it voids the approval. This uses the pointer the intake and review schemas already carry, so there is no second consent store.
 
 Publication clearances and reference grants stay separate actions: one gates a destination, the other a transfer to a provider. In the resolver path rights must be `owned`, `generated-owned` or `licensed`, because `approve_use` already requires that.
@@ -51,7 +51,7 @@ What leaves is the reference rendition when the record has one. The master leave
 
 ### D8. One claimed submission per job, never resubmitted on ambiguity.
 
-`deriveJobKey` hashes actor, provider, model, prompt, the sorted references and canonicalised parameters. `nextJobAction` polls or reconciles any record with a provider job id of any type or any attempt marker, and retries only stages that cannot spend (`transfer_references`, `fetch_and_verify`, `register_candidate`). `submitOnce` is the path to a paid call: it re-checks every reference against the record read now, recomputes the job key, requires it to match the job record, takes an atomic claim and only then calls the provider. A claim is never released, so a failed call is reconciled by hand or by provider lookup. `createSqliteSubmissionClaims` holds this across processes on one host. Code that calls a provider directly, without `submitOnce`, gets none of this.
+`deriveJobKey` hashes actor, provider, model, prompt, the sorted references (including the digest of the bytes to be sent) and canonicalised parameters. `nextJobAction` polls or reconciles any record with a provider job id of any type or any attempt marker, and retries only stages that cannot spend (`transfer_references`, `fetch_and_verify`, `register_candidate`). `submitOnce` is the path to a paid call: it re-checks every reference against the record read now, requires the bytes approved now to be the bytes the transfer receipts show were uploaded, recomputes the job key, requires it to match the job record, takes an atomic claim and only then calls the provider. A claim is never released, so a failed call is reconciled by hand or by provider lookup. `createSqliteSubmissionClaims` holds this across processes on one host. Code that calls a provider directly, without `submitOnce`, gets none of this.
 
 This prevents paying twice for one job. It does not quote or cap spend; that belongs to the wiring work (F11).
 

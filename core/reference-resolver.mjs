@@ -152,7 +152,8 @@ export function resolveReferenceAsset({ db, policy, consentDir, assetId, provide
       mime: record.mime,
       consent: {
         scopes: c.scopes,
-        providers: c.providers,
+        // Only the provider whose signed approval was just verified. The sidecar may list others; each needs its own.
+        providers: c.providers.filter((p) => p === provider),
         expires_at: new Date(expires).toISOString(),
         revoked_at: c.revoked_at,
         granted_by: c.granted_by,

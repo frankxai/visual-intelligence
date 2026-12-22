@@ -49,7 +49,7 @@ Gap: the detector is a tripwire, not a boundary. It misses leetspeak, character 
 
 **6. The suite is green.**
 Judge: rung 2, `node --test tests/*.test.mjs` and `npm run lint`.
-Result: 347 tests, 347 pass, 0 fail, 0 skipped (277 existing plus 70 new). Lint exits 0.
+Result: 349 tests, 349 pass, 0 fail, 0 skipped (277 existing plus 72 new). Lint exits 0.
 Gap: tests are local and deterministic. No provider call is made by the suite.
 
 **7. OpenArt accepts a signed upload.**
@@ -66,6 +66,11 @@ Gap: the resolver was written after round two and has had no independent review.
 Judge: rung 2, signed intake, `vis review-assets`, the check command's digests, a filled sidecar, a clearance, the review server's template, `vis-sign-scope.mjs`, the signed POST, then `vis-reference-check.mjs`.
 Result: the decision applied with HTTP 200 and the check printed `eligible: true`, rendition `reference`, mode `presigned_put_then_confirm`. `tests/reference-resolver.test.mjs` additionally shows the bytes that leave are the consented preview.
 Gap: synthetic image and keys, no real person, no grant consumed against a provider, no provider call.
+
+**10. A different-provider review found two more holes, and both are closed.**
+Judge: rung 4 plus an outside reviewer: Codex on commit `58ae046`; each finding was first written as a test that failed.
+Result: two P1 findings. A resolution for one approved provider stayed valid for other providers the sidecar listed, and the job key ignored the digest of the file sent, so a replaced preview could be paid for with the old upload. The resolver now returns only the verified provider; the job key includes the content digest and `submitOnce` compares it with the transfer receipts.
+Gap: the fixes themselves await Codex's re-review.
 
 ## Not tested
 

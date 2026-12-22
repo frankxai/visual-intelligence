@@ -8,7 +8,7 @@ Gates: "human" means the change touches rights, publication, production deploys,
 
 | ID | Change | Proof |
 |---|---|---|
-| F0 | Broker, resolver, consent and derivative-edge schemas, read-only check command, botocore SigV4 vectors, 70 new tests. Hardened after two independent reviews (see the ADR). No runtime wiring, no MCP tools, no deployment, no migration. | `node --test tests/*.test.mjs`: 347 pass, 0 fail (277 existing plus 70). `npm run lint` exits 0. |
+| F0 | Broker, resolver, consent and derivative-edge schemas, read-only check command, botocore SigV4 vectors, 72 new tests. Hardened after two adversarial reviews and a Codex review (see the ADR and receipt). No runtime wiring, no MCP tools, no deployment, no migration. | `node --test tests/*.test.mjs`: 349 pass, 0 fail (277 existing plus 72). `npm run lint` exits 0. |
 
 ## P0: before any production exposure of agent access to private assets
 

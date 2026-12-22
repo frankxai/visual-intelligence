@@ -283,3 +283,14 @@ test('the check command runs end to end and exits by verdict', async (t) => {
   assert.equal(refused.code, 1)
   assert.deepEqual(JSON.parse(refused.out).reasons, ['not_approved_for_provider'])
 })
+
+test('codex 1: a resolution is good only for the provider whose approval was verified', async (t) => {
+  const f = await setup(t, { consentPatch: { providers: ['higgsfield', 'openart'] } })
+  const out = f.resolve()
+  assert.deepEqual(out.asset.consent.providers, ['higgsfield'])
+  const actor = { id: 'agent:maker', workspace_id: 'synthetic-a' }
+  assert.throws(
+    () => createReferenceGrant({ asset: out.asset, actor, provider: 'openart', purpose: 'style_reference', jobKey: 'job_' + 'a'.repeat(32), secret: randomBytes(32).toString('hex') }),
+    (e) => e.code === 'not_eligible' && e.detail.includes('consent_provider_not_listed'),
+  )
+})

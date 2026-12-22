@@ -35,7 +35,7 @@ const asset = (over = {}) => ({
 const elig = (a = asset(), over = {}) =>
   evaluateReferenceEligibility({ asset: a, actor, purpose: 'character_reference', provider: 'higgsfield', now: NOW, ...over })
 
-const REF = { sha256: SHA_A, version_id: 'v1', rendition: 'reference' }
+const REF = { sha256: SHA_A, version_id: 'v1', rendition: 'reference', content_sha256: sha(RENDITION_BYTES) }
 const jobKey = (over = {}) => deriveJobKey({ actor, provider: 'higgsfield', model: 'gpt_image_2_6', prompt: 'scene', references: [REF], ...over })
 const mint = (a = asset(), over = {}) =>
   createReferenceGrant({ asset: a, actor, provider: 'higgsfield', purpose: 'character_reference', jobKey: jobKey(), secret: SECRET, now: NOW, ...over })
@@ -470,7 +470,7 @@ test('prompt guard is stateless: the same hidden-character intent is rejected on
 // ---- Job recovery --------------------------------------------------------------------------------------
 
 test('job key: stable over reordering, sensitive to everything that changes the request, strict about inputs', () => {
-  const R2 = { sha256: SHA_B, version_id: 'v3', rendition: 'reference' }
+  const R2 = { sha256: SHA_B, version_id: 'v3', rendition: 'reference', content_sha256: sha('r2') }
   const base = { actor, provider: 'higgsfield', model: 'gpt_image_2_6', prompt: 'p', references: [REF, R2], params: { quality: 'medium', nested: { a: 1, b: 2 } } }
   const k = deriveJobKey(base)
   assert.match(k, /^job_[0-9a-f]{32}$/)
@@ -481,6 +481,8 @@ test('job key: stable over reordering, sensitive to everything that changes the 
   assert.notEqual(deriveJobKey({ ...base, params: { quality: 'high' } }), k)
   assert.notEqual(deriveJobKey({ ...base, references: [{ ...REF, rendition: 'master' }, R2] }), k, 'rendition is part of the request')
   assert.notEqual(deriveJobKey({ ...base, references: [{ ...REF, version_id: 'v2' }, R2] }), k, 'version is part of the request')
+  assert.notEqual(deriveJobKey({ ...base, references: [{ ...REF, content_sha256: sha('other bytes') }, R2] }), k, 'the bytes sent are part of the request')
+  assert.throws(() => deriveJobKey({ ...base, references: [{ ...REF, content_sha256: undefined }] }), code('reference_hashes_invalid'))
   assert.equal(deriveJobKey({ ...base, params: null }), deriveJobKey({ ...base, params: {} }))
   for (const params of [{ a: NaN }, { a: undefined }, { a: Infinity }, { a: () => 1 }, { a: [1, , 3] }, Object.create({ inherited: 1 })]) {
     assert.throws(() => deriveJobKey({ ...base, params }), code('non_json_value'))
@@ -620,7 +622,7 @@ test('schema parity: the JSON schema keeps the load-bearing constants the valida
 test('end to end with mocks: grant -> authorised transfer -> one claimed submission -> derivative record', async () => {
   const a = asset()
   const request = { actor, provider: 'higgsfield', model: 'gpt_image_2_6', prompt: 'scene' }
-  const key = deriveJobKey({ ...request, references: [{ sha256: a.sha256, version_id: a.version_id, rendition: 'reference' }] })
+  const key = deriveJobKey({ ...request, references: [{ sha256: a.sha256, version_id: a.version_id, rendition: 'reference', content_sha256: a.renditions.reference.sha256 }] })
   const grant = createReferenceGrant({ asset: a, actor, provider: 'higgsfield', purpose: 'character_reference', jobKey: key, secret: SECRET, now: NOW })
   const uploaded = []
   const receipt = await transferWithGrant(grant, {
@@ -629,7 +631,7 @@ test('end to end with mocks: grant -> authorised transfer -> one claimed submiss
   })
   assert.equal(receipt.rendition, 'reference')
   assert.equal(sha(Buffer.concat(uploaded)), sha(RENDITION_BYTES), 'the rendition left, not the master')
-  const sent = await submitOnce({ entry: { state: 'transferred', job_key: key }, request, references: [{ asset: a, purpose: 'character_reference' }], claims: createMemorySubmissionClaims(), submit: async () => 'pj', now: NOW })
+  const sent = await submitOnce({ entry: { state: 'transferred', job_key: key, transferred_sha256: [receipt.sha256] }, request, references: [{ asset: a, purpose: 'character_reference' }], claims: createMemorySubmissionClaims(), submit: async () => 'pj', now: NOW })
   const rec = buildDerivativeRecord({ actor, child: { sha256: SHA_B, bytes: 10, mime: 'image/png' }, parents: [{ sha256: a.sha256, version_id: a.version_id, grant_id: grant.jti }], generation: { provider: 'higgsfield', model: 'gpt_image_2_6', provider_job_id: sent.result, job_key: key, prompt_sha256: sha('scene') }, now: NOW })
   assert.equal(rec.parents[0].grant_id, grant.jti)
 })
@@ -674,7 +676,7 @@ test('review 3: any attempt marker or job id of any type blocks a second submiss
 test('review 4 and 8: one claim per job, and a revocation after upload still stops the spend', async () => {
   const request = { actor, provider: 'higgsfield', model: 'gpt_image_2_6', prompt: 'scene' }
   const key = deriveJobKey({ ...request, references: [REF] })
-  const entry = { state: 'transferred', job_key: key }
+  const entry = { state: 'transferred', job_key: key, transferred_sha256: [REF.content_sha256] }
   const refs = (a = asset()) => [{ asset: a, purpose: 'character_reference' }]
   const claims = createMemorySubmissionClaims()
   let paid = 0
@@ -773,4 +775,23 @@ test('review 14 and 15: impossible dates are refused, and model and mime have no
   assert.throws(() => buildProviderPrompt({ intent: 'paint it', handles }), code('provider_unknown'))
   assert.throws(() => planProviderTransfer({ provider: 'higgsfield', sizeBytes: 10 }), code('mime_not_reference_capable'))
   assert.throws(() => planProviderTransfer({ provider: 'higgsfield', sizeBytes: MAX_REFERENCE_BYTES + 1, mime: 'image/png' }), code('size_invalid'))
+})
+
+test('codex 2: the job is bound to the bytes that were uploaded, not to the rendition label', async () => {
+  const request = { actor, provider: 'higgsfield', model: 'gpt_image_2_6', prompt: 'scene' }
+  const planned = asset()
+  const uploaded = planned.renditions.reference.sha256
+  const key = deriveJobKey({ ...request, references: [{ ...REF, content_sha256: uploaded }] })
+  const swapped = asset({ renditions: { reference: { sha256: sha('replacement preview'), bytes: 1200, mime: 'image/webp' } } })
+  assert.notEqual(deriveJobKey({ ...request, references: [{ ...REF, content_sha256: swapped.renditions.reference.sha256 }] }), key)
+  let paid = 0
+  const run = (current, entry = { state: 'transferred', job_key: key, transferred_sha256: [uploaded] }) =>
+    submitOnce({ entry, request, references: [{ asset: current, purpose: 'character_reference' }], claims: createMemorySubmissionClaims(), submit: async () => ++paid, now: NOW })
+  await assert.rejects(run(swapped), code('transferred_content_mismatch'))
+  await assert.rejects(run(planned, { state: 'transferred', job_key: key }), code('transferred_content_mismatch'))
+  await assert.rejects(run(planned, { state: 'transferred', job_key: key, transferred_sha256: [sha('something else')] }), code('transferred_content_mismatch'))
+  await assert.rejects(run(planned, { state: 'transferred', job_key: key, transferred_sha256: [uploaded, uploaded] }), code('transferred_content_mismatch'))
+  assert.equal(paid, 0)
+  await run(planned)
+  assert.equal(paid, 1)
 })

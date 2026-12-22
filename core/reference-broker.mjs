@@ -511,17 +511,17 @@ export function buildProviderPrompt({ intent, handles, provider, model } = {}) {
 
 // ---- Job recovery -------------------------------------------------------------------------------------
 
-/** Idempotency key over everything that changes what the provider is asked to do. */
+/** Idempotency key over everything that changes what the provider is asked to do, including the exact bytes sent. */
 export function deriveJobKey({ actor, provider, model, prompt, references, params } = {}) {
   if (!nonBlank(actor?.id) || !nonBlank(actor?.workspace_id)) throw new BrokerError('actor_unauthenticated')
   if (!isProvider(provider)) throw new BrokerError('provider_unknown')
   if (!nonBlank(model) || !nonBlank(prompt)) throw new BrokerError('job_inputs_invalid')
   if (!Array.isArray(references) || references.length < 1 || references.length > MAX_REFERENCES) throw new BrokerError('reference_hashes_invalid')
   const refs = references.map((r) => {
-    if (typeof r?.sha256 !== 'string' || !SHA256_RE.test(r.sha256) || typeof r.version_id !== 'string' || !ID_RE.test(r.version_id) || !RENDITIONS.includes(r.rendition)) {
+    if (!isDigest(r?.sha256) || !isDigest(r.content_sha256) || typeof r.version_id !== 'string' || !ID_RE.test(r.version_id) || !RENDITIONS.includes(r.rendition)) {
       throw new BrokerError('reference_hashes_invalid')
     }
-    return { sha256: r.sha256, version_id: r.version_id, rendition: r.rendition }
+    return { sha256: r.sha256, version_id: r.version_id, rendition: r.rendition, content_sha256: r.content_sha256 }
   }).sort((a, b) => (a.sha256 + a.version_id).localeCompare(b.sha256 + b.version_id))
   if (new Set(refs.map((r) => r.sha256 + r.version_id)).size !== refs.length) throw new BrokerError('reference_hashes_invalid')
   const body = { a: actor.id, w: actor.workspace_id, provider, model, prompt, refs, params: params ?? {} }
@@ -574,8 +574,9 @@ export function createMemorySubmissionClaims() {
 /**
  * The only path to a paid submission. Every reference is re-checked against the catalogue record read now, the
  * job key is recomputed from the request and those records, and the claim is atomic, so a revocation after the
- * upload stops the spend and two resumed workers cannot both pay. The claim is never released: if `submit`
- * fails, the outcome is unknown and must be reconciled with the provider.
+ * upload stops the spend and two resumed workers cannot both pay. `entry.transferred_sha256` holds the `sha256`
+ * of each `transferWithGrant` receipt; the bytes approved now must be exactly the bytes already uploaded.
+ * The claim is never released: if `submit` fails, the outcome is unknown and must be reconciled with the provider.
  */
 export async function submitOnce({ entry, request, references, claims, submit, now = new Date() } = {}) {
   if (!claims || typeof claims.claim !== 'function') throw new BrokerError('submission_claims_required')
@@ -587,8 +588,11 @@ export async function submitOnce({ entry, request, references, claims, submit, n
   const refs = references.map((r) => {
     const verdict = evaluateReferenceEligibility({ asset: r?.asset, actor, purpose: r?.purpose, provider, now })
     if (!verdict.ok) throw new BrokerError('reference_no_longer_eligible', verdict.reasons)
-    return { sha256: r.asset.sha256, version_id: r.asset.version_id, rendition: verdict.rendition }
+    return { sha256: r.asset.sha256, version_id: r.asset.version_id, rendition: verdict.rendition, content_sha256: verdict.content.sha256 }
   })
+  const approved = refs.map((r) => r.content_sha256).sort()
+  const uploaded = Array.isArray(entry.transferred_sha256) ? [...entry.transferred_sha256].sort() : []
+  if (uploaded.length !== approved.length || approved.some((d, i) => d !== uploaded[i])) throw new BrokerError('transferred_content_mismatch')
   const jobKey = deriveJobKey({ actor, provider, model, prompt, params, references: refs })
   if (entry.job_key !== jobKey) throw new BrokerError('job_key_mismatch')
   let claimed
