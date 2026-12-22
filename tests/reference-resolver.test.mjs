@@ -294,3 +294,20 @@ test('codex 1: a resolution is good only for the provider whose approval was ver
     (e) => e.code === 'not_eligible' && e.detail.includes('consent_provider_not_listed'),
   )
 })
+
+test('codex 3: a campaign-scoped approval is not turned into an unrestricted one', async (t) => {
+  const f = await setup(t, { approve: false })
+  const d = f.make('approve_use', { campaign: 'campaign-a' })
+  f.policy.clearances.push({
+    asset: f.asset, version: d.version, sha256: d.sha256, destination: f.destination, campaign: 'campaign-a', actions: ['approve_use'],
+    technicalStatus: 'passed', technicalRef: 't', consentRef: f.consentRef, rightsRef: 'rights:test', expiresAt: Date.parse(FAR),
+  })
+  f.apply(d)
+  assert.deepEqual(f.resolve().reasons, ['campaign_scoped_approval_unsupported'])
+})
+
+test('consent that starts in the future does not apply yet', async (t) => {
+  const f = await setup(t, { consentPatch: { granted_at: '2098-01-01T00:00:00Z' } })
+  assert.deepEqual(f.resolve().reasons, ['consent_not_yet_effective'])
+  assert.equal(f.resolve({ now: new Date('2098-06-01T00:00:00Z') }).ok, true)
+})

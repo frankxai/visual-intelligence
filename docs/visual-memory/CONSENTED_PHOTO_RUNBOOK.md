@@ -12,7 +12,7 @@ Keep the sidecar in `data/consent/` (ignored by git) or outside the repository. 
 | 4 | Subject and owner | Copy [consent-sidecar.example.json](consent-sidecar.example.json) to `data/consent/ID.json` and fill it in. List both digests. For a person set `depicts_person: true`, name who confirmed the subject, and set `subject_is_minor: false` only if that is true. The template is refused until filled in. |
 | 5 | Owner | `sha256sum data/consent/ID.json`. The pointer is `consent:ID#sha256:DIGEST`. Any later edit to the file voids the approval. |
 | 6 | Owner | In the review policy, add `provider-reference:higgsfield` to your reviewer's `destinations`, and add a clearance for this asset, version and digest with that `consentRef`, a `rightsRef`, `actions: ["approve_use"]`, `technicalStatus: "passed"` and an expiry. |
-| 7 | Owner | `vis library serve --review-policy policy.json`, download the `approve_use` template, set destination, `rightsRef`, `consentRef` and a note, sign with `scripts/vis-sign-scope.mjs decision`, load it in the desk and confirm. |
+| 7 | Owner | `vis library serve --review-policy policy.json`, download the `approve_use` template, set destination, `rightsRef`, `consentRef` and a note, leave `campaign` empty (campaign-scoped approvals are refused), sign with `scripts/vis-sign-scope.mjs decision`, load it in the desk and confirm. |
 | 8 | Anyone | `node scripts/vis-reference-check.mjs --project DIR --policy policy.json --consent-dir data/consent --asset ASSET --provider higgsfield --actor agent:ID` |
 
 Step 8 prints the verdict, the rendition that would leave and the transfer plan. It issues no grant, sends nothing and spends nothing.

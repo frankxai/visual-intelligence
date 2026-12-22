@@ -469,12 +469,12 @@ test('prompt guard is stateless: the same hidden-character intent is rejected on
 
 // ---- Job recovery --------------------------------------------------------------------------------------
 
-test('job key: stable over reordering, sensitive to everything that changes the request, strict about inputs', () => {
+test('job key: stable over object key order, sensitive to everything that changes the request, strict about inputs', () => {
   const R2 = { sha256: SHA_B, version_id: 'v3', rendition: 'reference', content_sha256: sha('r2') }
   const base = { actor, provider: 'higgsfield', model: 'gpt_image_2_6', prompt: 'p', references: [REF, R2], params: { quality: 'medium', nested: { a: 1, b: 2 } } }
   const k = deriveJobKey(base)
   assert.match(k, /^job_[0-9a-f]{32}$/)
-  assert.equal(deriveJobKey({ ...base, references: [R2, REF] }), k)
+  assert.notEqual(deriveJobKey({ ...base, references: [R2, REF] }), k, 'reference positions are part of the request')
   assert.equal(deriveJobKey({ ...base, params: { nested: { b: 2, a: 1 }, quality: 'medium' } }), k, 'nested key order must not change the key')
   assert.notEqual(deriveJobKey({ ...base, prompt: 'q' }), k)
   assert.notEqual(deriveJobKey({ ...base, actor: { id: 'u2', workspace_id: 'ws_frank' } }), k)
@@ -793,5 +793,40 @@ test('codex 2: the job is bound to the bytes that were uploaded, not to the rend
   await assert.rejects(run(planned, { state: 'transferred', job_key: key, transferred_sha256: [uploaded, uploaded] }), code('transferred_content_mismatch'))
   assert.equal(paid, 0)
   await run(planned)
+  assert.equal(paid, 1)
+})
+
+test('codex 4: reference positions are part of the job and of what was uploaded', async () => {
+  const request = { actor, provider: 'higgsfield', model: 'gpt_image_2_6', prompt: 'image 1 is the subject, image 2 the style' }
+  const second = { sha256: SHA_B, asset_id: 'asset_b', renditions: { reference: { sha256: sha('second preview'), bytes: 900, mime: 'image/webp' } } }
+  const a = asset(), b = asset(second)
+  const ref = (x) => ({ sha256: x.sha256, version_id: x.version_id, rendition: 'reference', content_sha256: x.renditions.reference.sha256 })
+  const key = deriveJobKey({ ...request, references: [ref(a), ref(b)] })
+  assert.notEqual(deriveJobKey({ ...request, references: [ref(b), ref(a)] }), key)
+  const uses = (...list) => list.map((x) => ({ asset: x, purpose: 'character_reference' }))
+  let paid = 0
+  const run = (references, transferred) => submitOnce({ entry: { state: 'transferred', job_key: key, transferred_sha256: transferred }, request, references, claims: createMemorySubmissionClaims(), submit: async () => ++paid, now: NOW })
+  await assert.rejects(run(uses(a, b), [ref(b).content_sha256, ref(a).content_sha256]), code('transferred_content_mismatch'))
+  await assert.rejects(run(uses(b, a), [ref(b).content_sha256, ref(a).content_sha256]), code('job_key_mismatch'))
+  assert.equal(paid, 0)
+  await run(uses(a, b), [ref(a).content_sha256, ref(b).content_sha256])
+  assert.equal(paid, 1)
+})
+
+test('the paid path applies the prompt guard and the model reference limit itself', async () => {
+  const many = Array.from({ length: 11 }, (_, i) => asset({ asset_id: `asset_${i}`, sha256: sha(`m${i}`), renditions: { reference: { sha256: sha(`p${i}`), bytes: 10, mime: 'image/webp' } } }))
+  let paid = 0
+  const attempt = (request, list) => {
+    const refs = list.map((x) => ({ sha256: x.sha256, version_id: x.version_id, rendition: 'reference', content_sha256: x.renditions.reference.sha256 }))
+    const entry = { state: 'transferred', job_key: deriveJobKey({ ...request, references: refs }), transferred_sha256: refs.map((r) => r.content_sha256) }
+    return submitOnce({ entry, request, references: list.map((x) => ({ asset: x, purpose: 'character_reference' })), claims: createMemorySubmissionClaims(), submit: async () => ++paid, now: NOW })
+  }
+  const base = { actor, provider: 'higgsfield', model: 'seedream_5_5', prompt: 'scene' }
+  await assert.rejects(attempt(base, many), code('reference_count_invalid'))
+  await assert.rejects(attempt({ ...base, model: 'unlisted' }, [many[0]]), code('model_unknown'))
+  await assert.rejects(attempt({ ...base, prompt: 'see https://vis-media.example/r?sig=abc' }, [many[0]]), code('intent_contains_link_or_quoted_metadata'))
+  await assert.rejects(attempt({ ...base, prompt: 'paint\u200b it' }, [many[0]]), code('intent_contains_control_characters'))
+  assert.equal(paid, 0)
+  await attempt(base, many.slice(0, 10))
   assert.equal(paid, 1)
 })

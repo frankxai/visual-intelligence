@@ -16,6 +16,7 @@ units:
 - [x] Resolver over signed review receipts + pinned consent sidecar + check command + runbook — PASS (rung 2 runbook dry run, rung 4 tests) 2026-12-22
 - [x] Full suite + lint — PASS (rung 2, 347/347, lint exit 0) 2026-12-22
 - [x] Reopen #107, request Codex review; 2 P1 findings reproduced by failing tests and fixed — PASS (rung 4, 349/349, lint 0) 2026-12-22
+- [x] Codex re-review of 204f431: 1 P1 + 1 P2 reproduced by failing tests and fixed, plus 2 self-found of the same class — PASS (rung 4, 353/353, lint 0) 2026-12-22
 - [ ] Photograph criterion — blocked: needs a consented photograph plus consent sidecar (F13)
 decisions:
 - Extend VIS, add no service: no requirement needs a third registry (ADR D1).

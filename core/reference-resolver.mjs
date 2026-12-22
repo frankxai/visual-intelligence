@@ -115,6 +115,8 @@ export function resolveReferenceAsset({ db, policy, consentDir, assetId, provide
   }
   const d = row.decision
   if (!signatureHolds(policy, row, d)) return refuse('approval_signature_not_verified')
+  // Nothing downstream carries a campaign, so honouring one would widen it to every job. Refuse until it does.
+  if (d.campaign !== '') return refuse('campaign_scoped_approval_unsupported')
   const clearance = policy.clearances?.find(
     (c) => c.sha256 === d.sha256 && c.version === d.version && c.asset === d.asset && c.destination === d.destination &&
       c.campaign === d.campaign && Array.isArray(c.actions) && c.actions.includes('approve_use') && c.technicalStatus === 'passed' &&
@@ -125,6 +127,7 @@ export function resolveReferenceAsset({ db, policy, consentDir, assetId, provide
   const loaded = loadReferenceConsent({ consentDir, consentRef: d.consentRef })
   if (!loaded.ok) return refuse(loaded.reason)
   const c = loaded.consent
+  if (Date.parse(c.granted_at) > now.getTime()) return refuse('consent_not_yet_effective')
   if (!c.asset_sha256.includes(record.sha256)) return refuse('consent_does_not_cover_these_bytes')
 
   const preview = projectRoot ? readPreview(db, projectRoot, record.sha256) : null

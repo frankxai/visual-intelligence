@@ -49,7 +49,7 @@ Gap: the detector is a tripwire, not a boundary. It misses leetspeak, character 
 
 **6. The suite is green.**
 Judge: rung 2, `node --test tests/*.test.mjs` and `npm run lint`.
-Result: 349 tests, 349 pass, 0 fail, 0 skipped (277 existing plus 72 new). Lint exits 0.
+Result: 353 tests, 353 pass, 0 fail, 0 skipped (277 existing plus 76 new). Lint exits 0.
 Gap: tests are local and deterministic. No provider call is made by the suite.
 
 **7. OpenArt accepts a signed upload.**
@@ -60,17 +60,17 @@ Gap: the provider CDN host was blocked, so no byte-for-byte round trip. No gener
 **8. Two independent reviews found serious defects; the second round's are fixed.**
 Judge: rung 4 plus an outside reviewer each round: a fresh-context agent told to break the code. In round two the reviewer's repro scripts were run before and after the change.
 Result: 16 findings per round. Round two (2 high, 6 medium, 8 low) included a revoked asset staying eligible and a reference grant that could send the master. After the change the scripts that can run against the new interface show the behaviour gone; the validator differential (100,000 cases, script not committed) reports no input accepted by the runtime and rejected by the schema. Scripts that call the low-level primitives directly still succeed, as documented in the ADR (D6, D8).
-Gap: the resolver was written after round two and has had no independent review. Both reviewers share the maker's model provider.
+Gap: both reviewers share the maker's model provider, and the resolver was written after round two. Claim 10 covers the different-provider review.
 
 **9. A cleared photograph stand-in passes end to end through the real tools.**
 Judge: rung 2, signed intake, `vis review-assets`, the check command's digests, a filled sidecar, a clearance, the review server's template, `vis-sign-scope.mjs`, the signed POST, then `vis-reference-check.mjs`.
 Result: the decision applied with HTTP 200 and the check printed `eligible: true`, rendition `reference`, mode `presigned_put_then_confirm`. `tests/reference-resolver.test.mjs` additionally shows the bytes that leave are the consented preview.
 Gap: synthetic image and keys, no real person, no grant consumed against a provider, no provider call.
 
-**10. A different-provider review found two more holes, and both are closed.**
-Judge: rung 4 plus an outside reviewer: Codex on commit `58ae046`; each finding was first written as a test that failed.
-Result: two P1 findings. A resolution for one approved provider stayed valid for other providers the sidecar listed, and the job key ignored the digest of the file sent, so a replaced preview could be paid for with the old upload. The resolver now returns only the verified provider; the job key includes the content digest and `submitOnce` compares it with the transfer receipts.
-Gap: the fixes themselves await Codex's re-review.
+**10. A different-provider review found more holes of one class: the code covered more than was signed or sent.**
+Judge: rung 4 plus an outside reviewer: Codex on commits `58ae046` and `204f431`; each finding was first written as a test that failed.
+Result: on `58ae046`, two P1: a resolution for one approved provider stayed valid for other providers the sidecar listed, and the job key ignored the digest of the file sent. On `204f431`, one P1 and one P2: an approval signed for one campaign authorised any job, and reference order was dropped from the job identity. A consent dated in the future, found while checking the same class, also applied early. All five are fixed, and `submitOnce` now runs the prompt guard and model limit itself.
+Gap: the latest fixes await Codex's re-review.
 
 ## Not tested
 
