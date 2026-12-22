@@ -1,6 +1,6 @@
 # Threat model: private reference transfer
 
-Reviewed 2026-12-07. Scope: an agent resolving approved references and moving them to a generation provider, plus the existing systems it touches. "Verified" means read in source at the cited line or exercised by a test in this PR. Findings in code owned by another lane are reported here and not patched. Line numbers refer to the revisions named in the last section.
+Reviewed 2026-12-07, updated 2026-12-22. Scope: an agent resolving approved references and moving them to a generation provider, plus the existing systems it touches. "Verified" means read in source at the cited line or exercised by a test in this PR. Findings in code owned by another lane are reported here and not patched. Line numbers refer to the revisions named in the last section.
 
 Assets: private reference bytes, consent and rights records, provider credentials and credits, approval state, the user's likeness and third parties' likenesses.
 Actors: the authorized user, an agent acting for them (possibly reading attacker-controlled text), another tenant, a network observer, a provider.
@@ -26,33 +26,35 @@ Actors: the authorized user, an agent acting for them (possibly reading attacker
 | T12 | Two registries (VIS and `starlight-dam` with D1 and Vectorize). Rights and approval can diverge. | Architecture | Read | High (structural) | ADR D1. Needs a maintainer ruling. |
 | T13 | Lineage is a single `parent`. Multi-reference generation cannot be reconstructed. | VIS schemas | Read | Medium | `vis.derivative-edge.v1` added. |
 | T14 | Provider policy on recognizable people and minors (Gemini restricts; Higgsfield requires consent for likeness; EEA limits on minors). | Provider terms as captured in `PROVIDERS` | Documented, not exercised | High if violated | Eligibility requires a confirmer, a not-a-minor answer and, for restricted providers, an acknowledgement. Unit-tested only. |
-| T15 | Grant replay across instances. The memory store only protects one process, and its first version evicted entries on the wrong clock (found by this PR's test). | `createMemoryGrantStore` | Tests | Medium | Store now takes the caller's clock and keeps entries ten minutes past expiry. An atomic store is still a listed fix. |
-| T16 | Double charge on retry. A timeout after submit looks like failure. | Job loop | Tests | Medium | `nextJobAction` reconciles and never resubmits on ambiguity. |
-| T17 | Corrupted or substituted bytes reach the provider. | Transfer | Tests | Medium | Hash and size verified before confirm. |
+| T15 | Grant replay across instances. | Grant stores | Tests | Medium | SQLite store is atomic across processes on one host. More than one host still needs a shared store. |
+| T16 | Double charge on retry or on two resumed workers. | Job loop | Tests | Medium | `submitOnce` takes an atomic claim; `nextJobAction` reconciles on any sign of an attempt. A caller that skips both is unprotected. |
+| T17 | Corrupted or substituted bytes reach the provider. | Transfer | Tests | Medium | `transferWithGrant` takes digest and size from the signed grant and sends nothing until they match. |
 | T18 | A local plaintext copy of the reference persists in the agent container's tool-results directory. | Claude Code route A | Observed | Low | Container is ephemeral. Delete after the job in any persistent environment. |
 | T19 | Third-party likeness in a source folder (messaging-app photos). | Drive contents | Observed | High if used | Not read or used. Consent intake needed before any photograph runs. |
 | T20 | Egress allowlist widened to reach providers. | Agent proxy | Observed | Low | Two provider hosts were added to the Default environment with approval. Revert when the broker's route C replaces route A. |
+| T21 | A consent sidecar committed to the public repository would publish a person's name and consent. | `data/consent/` | Found while hardening, tested | High if it happened | Added to `.gitignore`; a test fails if that rule is removed. A sidecar placed elsewhere inside the repo is not protected. |
+| T22 | Revocation depends on the review ledger. Someone who can write the SQLite file can drop its triggers and remove a `revoke_rights` receipt, which revives the earlier signed approval. | `core/vis-review.mjs` | Read | Medium | Not changed. Deleting or editing the sidecar is an independent kill switch. Keep the database on the owner's account. |
+| T23 | The low-level `streamVerifiedTransfer` and `consumeReferenceGrant` can be wired without the authorising path. | Broker API | Independent review | Medium | Documented in code and ADR D6. Wiring review must require `transferWithGrant` and `submitOnce`. |
 
 ## Defects found by independent review and fixed in this PR
 
-An independent reviewer (fresh context, diff only) reported 16 findings against the first version of the broker. Each is fixed and has a regression test.
+Two rounds by fresh-context reviewers, 16 findings each.
 
-| Area | What was wrong | Now |
+| Area | Round one, on the first version | Round two, on the rewrite |
 |---|---|---|
-| Eligibility | Likeness rules applied only if the caller chose `person_likeness`; the minor check passed for any value except `true`; deny-lists missed case and type variants; prototype keys passed as providers; `*` wildcard; loose expiry parsing; `revoked_at: 0` meant not revoked | Allow-lists only. The asset's `depicts_person` decides. Literal `false` required. Strict ISO date with zone. Own-property provider check. No wildcard. Any non-null `revoked_at` revokes. |
-| Grants | Binding compared only hash and provider on consume; `createReferenceGrant` trusted a hand-made verdict; consent expiry and revocation ignored after issue; signature accepted uppercase and trailing junk; extra `__proto__` key verified | Every bound field required and compared. Grant evaluates eligibility itself, expires with consent, and consume re-checks the current record. Exact shape and strict signature. |
-| Transfer | Wrong bytes reached the sink before the hash check; string chunks and `NaN` limits skipped the size cap; a reused buffer could change verified bytes; the mismatch error returned the real digest | Verify-before-send by default. Only byte chunks, validated limits, copied chunks, `sink.abort()` in streaming mode, no digest in errors. |
-| Jobs | A failed retryable record at the submit stage was retried; `'false'` string retried; job key ignored nested key order, version and rendition, and conflated `NaN` with `null` | Any attempt without a provider id is reconciled. Strict booleans. Write-ahead `submitting` precondition. Recursive canonical key that refuses non-JSON values. |
-| Metadata | Tag characters and several joiners survived; `ht<tps://` reassembled into a link; `review_state` returned raw; handles unvalidated; per-model reference limits unused | See T7a. Handles must be `ref:<16 hex>`, unique and within the model limit. `review_state` limited to a safe token. |
-| Derivative record | Runtime validator accepted 57,845 of 200,000 mutations the schema rejects; the builder could emit schema-invalid records | Validator is driven by the schema file. 0 such inputs now. Builder refuses garbage. |
-| Plan | `egress` array aliased the shared provider table; inline limit ignored base64 inflation | Deep-frozen table, copied arrays, 4/3 inflation counted. |
+| Eligibility | Caller could choose a purpose that skipped likeness rules; minor check failed open; deny-lists; prototype keys as providers; wildcard; loose expiry | Revoked, deleted and rejected assets stayed eligible; a minor marker was ignored when the asset claimed to show nobody; impossible dates accepted |
+| Grants | Binding barely compared; hand-made verdicts; revocation ignored | A "reference" grant could send the master; a truthy store miss allowed replay; not bound to the asset id |
+| Transfer | Wrong bytes reached the sink first; limits skippable; digest leaked in errors | `null` switched off verification; transfer not tied to a grant; adapter errors could carry signed URLs |
+| Jobs | Ambiguous submit retried; unstable job key | Unnamed or renamed stages retried; numeric job ids ignored; two workers could both pay; revocation after upload did not stop the spend |
+| Metadata | Invisible characters; reassembled links; unvalidated handles | Schemeless and prefixed links and credentials passed; second tag not scanned; flagged text still quoted; slow or crashing inputs |
+| Record and plan | Validator weaker than its schema; shared mutable table | Unenforced schema keywords loaded silently; model and type had defaults |
 
 ## Trust boundaries the design enforces
 
 1. Agent to vault: handles only. The agent cannot read bytes, URLs, consent internals or rights fields it could write.
-2. Vault to provider: bytes leave only through a verified stream, with a grant bound to one actor, asset, provider, purpose and job.
+2. Vault to provider: on the authorising path bytes leave only through `transferWithGrant`, with a grant bound to one actor, asset, file, provider, purpose and job.
 3. Provider to vault: results enter as candidates with `rights unknown`, `approval candidate`, `publishable false`. Promotion is a separate human act.
-4. Money: quote before spend, cap per job and per day, escalate above cap. This PR adds no spend path.
+4. Money: this code stops one job being submitted twice. It has no quote or cap logic and adds no spend path; caps remain an operator rule until F11.
 
 ## Not covered
 
@@ -60,6 +62,6 @@ Provider-side retention and training terms, live R2 permissions, Supabase row-le
 
 ## Revisions reviewed
 
-- visual-intelligence `main` at `e27fa0c` plus this branch.
+- visual-intelligence `main` at `8526d1a` plus this branch.
 - starlight-dam `main` at `6852ff2`.
 - gencreator.ai PR #425, head `1d8e02f4e911acf4633813d612038e3abe99154f` (open, `agent/antigravity/gencreator-unified-os-v3`).

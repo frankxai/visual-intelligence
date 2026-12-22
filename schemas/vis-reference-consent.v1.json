@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://frankx.ai/schemas/vis-reference-consent.v1.json",
+  "title": "VIS reference consent",
+  "description": "What a person attests before exact files may be sent to a generation provider. A signed approve_use decision pins the bytes of this record through its consentRef, so any later edit voids the approval. Kept outside git.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "consent_id", "asset_sha256", "depicts_person", "scopes", "providers", "granted_by", "granted_at", "expires_at", "revoked_at"],
+  "properties": {
+    "schema": { "const": "vis.reference-consent.v1" },
+    "consent_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$" },
+    "asset_sha256": { "type": "array", "minItems": 1, "maxItems": 64, "items": { "type": "string", "pattern": "^[0-9a-f]{64}$" } },
+    "depicts_person": { "type": "boolean" },
+    "subject_confirmed_by": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "subject_is_minor": { "type": "boolean" },
+    "scopes": { "type": "array", "minItems": 1, "maxItems": 8, "items": { "enum": ["provider_reference"] } },
+    "providers": { "type": "array", "minItems": 1, "maxItems": 8, "items": { "enum": ["higgsfield", "openart", "openai_images", "gemini"] } },
+    "provider_policy_ack": { "type": "boolean" },
+    "allow_master": { "type": "boolean" },
+    "granted_by": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "granted_at": { "type": "string", "format": "date-time" },
+    "expires_at": { "type": "string", "format": "date-time" },
+    "revoked_at": { "type": ["string", "null"], "maxLength": 64 }
+  }
+}

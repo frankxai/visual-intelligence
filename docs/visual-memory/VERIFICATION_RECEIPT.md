@@ -1,4 +1,4 @@
-# Verification receipt, 2026-12-07
+# Verification receipt, 2026-12-07 and 2026-12-22
 
 What was run, with the evidence it produced and what it does not prove. Format: Claim, Judge (rung and command or action), Result, Gap. Contains hashes, sizes, counts and a provider job id only. No file ids, paths, URLs or tokens.
 
@@ -28,9 +28,9 @@ Result: HTTP 200 on the upload; job completed; output hash recorded above. A syn
 Gap: one client (Claude Code), one provider, one asset. The local PUT needed two provider hosts on the egress allowlist. Whether the generated image preserves the character's identity was not scored by an independent reviewer.
 
 **2. The broker would have refused this run.**
-Judge: rung 4, `tests/reference-broker.test.mjs` (consent missing, expired, revoked, wrong tenant, wrong provider, unconfirmed likeness all fail closed).
-Result: no consent record was resolved for this asset (the catalogue carries only an opaque `consentRef` pointer and none was supplied), so `evaluateReferenceEligibility` returns `consent_missing`. The live run happened under the owner's explicit instruction for this review.
-Gap: this is the intended behavior, not a defect. It means the next live run needs a consent record first.
+Judge: rung 4, `tests/reference-broker.test.mjs` and `tests/reference-resolver.test.mjs`.
+Result: the asset had no signed `approve_use` receipt for the provider and no consent record, so the resolver returns `not_approved_for_provider`. The live run predates this code path, did not pass through it, and happened under the owner's explicit instruction for this review.
+Gap: this is intended. The next live run needs both first.
 
 **3. Bytes are verified before the provider confirm step.**
 Judge: rung 4, integration test with an authenticated local source and a provider sink.
@@ -49,7 +49,7 @@ Gap: the detector is a tripwire, not a boundary. It misses leetspeak, character 
 
 **6. The suite is green.**
 Judge: rung 2, `node --test tests/*.test.mjs` and `npm run lint`.
-Result: 319 tests, 319 pass, 0 fail, 0 skipped (277 existing plus 42 new). Lint exits 0.
+Result: 347 tests, 347 pass, 0 fail, 0 skipped (277 existing plus 70 new). Lint exits 0.
 Gap: tests are local and deterministic. No provider call is made by the suite.
 
 **7. OpenArt accepts a signed upload.**
@@ -57,10 +57,15 @@ Judge: rung 2, `openart_upload_sign`, resumable PUT, `openart_upload_metadata_ge
 Result: size and dimensions returned by the provider match the source.
 Gap: the provider CDN host was blocked, so no byte-for-byte round trip. No generation was run.
 
-**8. An independent reviewer could not leave the first version standing.**
-Judge: rung 4 plus an outside reviewer: a fresh-context agent was given the diff only and told to break it; nine of its findings were reproduced independently before any change; its repro scripts for eligibility, jobs, streaming, prompts and transfer plans were rerun against the rewritten module; a 200,000-case differential fuzz compared the derivative validator with an independent schema evaluator.
-Result: 16 findings (2 high, 9 medium, 5 low) against the first version. After the rewrite the rerun scripts show the reported behavior fixed, except tripwire misses that are documented residuals (leetspeak, character spacing, other languages, abbreviated phrasing). The grant scripts target the replaced API and are superseded by regression tests. The fuzz finds 0 inputs the runtime accepts that the schema rejects (57,845 before). An earlier version of this receipt (commit 36cec21) reported 21 new tests; that count and the module it described are superseded by this review.
-Gap: the reviewer and the maker are the same model provider, so this is not the provider-independent review the estate's PR rules ask for before merge. The remaining open item is leetspeak, spacing and non-English phrasing in the tripwire.
+**8. Two independent reviews found serious defects; the second round's are fixed.**
+Judge: rung 4 plus an outside reviewer each round: a fresh-context agent told to break the code. In round two the reviewer's repro scripts were run before and after the change.
+Result: 16 findings per round. Round two (2 high, 6 medium, 8 low) included a revoked asset staying eligible and a reference grant that could send the master. After the change the scripts that can run against the new interface show the behaviour gone; the validator differential (100,000 cases, script not committed) reports no input accepted by the runtime and rejected by the schema. Scripts that call the low-level primitives directly still succeed, as documented in the ADR (D6, D8).
+Gap: the resolver was written after round two and has had no independent review. Both reviewers share the maker's model provider.
+
+**9. A cleared photograph stand-in passes end to end through the real tools.**
+Judge: rung 2, signed intake, `vis review-assets`, the check command's digests, a filled sidecar, a clearance, the review server's template, `vis-sign-scope.mjs`, the signed POST, then `vis-reference-check.mjs`.
+Result: the decision applied with HTTP 200 and the check printed `eligible: true`, rendition `reference`, mode `presigned_put_then_confirm`. `tests/reference-resolver.test.mjs` additionally shows the bytes that leave are the consented preview.
+Gap: synthetic image and keys, no real person, no grant consumed against a provider, no provider call.
 
 ## Not tested
 
@@ -72,12 +77,12 @@ Two provider hosts (the Higgsfield upload host and its result CDN host) were add
 
 ## Recommended production status
 
-Do not approve production exposure. Approve merging the broker module, schema, tests and these documents as library code only. Approve staging use of the pipeline after F1 to F6 land and F13 provides a consented photograph with a consent record.
+Do not approve production exposure. Approve merging as library code and a read-only check command, once a different-provider review is clean. Approve staging use after F1 to F6 land, F11 wires the authorising paths with a spend cap, and F13 supplies a consented photograph.
 
 ## How to reproduce the offline evidence
 
 ```
-node --test tests/reference-broker.test.mjs tests/r2-presign-oracle.test.mjs
+node --test tests/reference-broker.test.mjs tests/reference-resolver.test.mjs tests/r2-presign-oracle.test.mjs
 node --test tests/*.test.mjs
 npm run lint
 ```

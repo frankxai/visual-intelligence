@@ -10,7 +10,11 @@ units:
 - [x] ADR, compatibility matrix, threat model, prioritized fixes, receipt — written under docs/visual-memory/
 - [x] Commit and push on claude/starlight-visual-memory-arch-e9zgdh; draft PR opened
 - [x] Independent adversarial review (fresh-context agent): 16 findings; 9 reproduced independently; module rewritten, 42 new tests, 319/319 pass, lint 0, fuzz 0 schema-reject accepts
-- [ ] Publish assurance report as a private artifact
+- [x] Publish assurance report as a private artifact — PASS (rung 2) 2026-12-07
+- [x] Draft PR #107 closed as idle by the estate rule (not merged); owner asked on 2026-12-22 to harden, reopen and request Codex review
+- [x] Second adversarial review of the rewrite: 16 findings, reproduced, fixed — PASS (rung 4, review N tests) 2026-12-22
+- [x] Resolver over signed review receipts + pinned consent sidecar + check command + runbook — PASS (rung 2 runbook dry run, rung 4 tests) 2026-12-22
+- [x] Full suite + lint — PASS (rung 2, 347/347, lint exit 0) 2026-12-22
 - [ ] Photograph criterion — blocked: needs a consented photograph plus consent sidecar (F13)
 decisions:
 - Extend VIS, add no service: no requirement needs a third registry (ADR D1).
@@ -18,4 +22,4 @@ decisions:
 - Report, do not patch, findings in starlight-dam and gencreator.ai PR #425: other lanes own them.
 - No R2 writes, no rights or approval changes, no publication: issue #41 gates.
 - Detector is a tripwire; boundary is authority (agents hold handles, not bytes).
-next:        Commit and push the hardened broker and docs, update the PR body, then publish the report artifact. Provider-independent review (Codex) is still needed before merge.
+next:        Push, reopen PR #107, request the Codex review on the exact head, answer its findings.

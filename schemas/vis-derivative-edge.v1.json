@@ -36,7 +36,7 @@
       "type": "object", "additionalProperties": false,
       "required": ["provider", "model", "provider_job_id", "job_key", "prompt_sha256"],
       "properties": {
-        "provider": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "provider": { "enum": ["higgsfield", "openart", "openai_images", "gemini"] },
         "model": { "type": "string", "minLength": 1, "maxLength": 128 },
         "provider_job_id": { "type": "string", "minLength": 1, "maxLength": 256 },
         "job_key": { "type": "string", "pattern": "^job_[0-9a-f]{32}$" },

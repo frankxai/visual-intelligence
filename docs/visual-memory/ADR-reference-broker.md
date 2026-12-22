@@ -1,8 +1,8 @@
 # ADR: reference broker for private visual memory
 
-Status: proposed. Output of the independent architecture review on 2026-12-07. Nothing here is accepted policy until a maintainer merges it.
+Status: proposed. Written 2026-12-07, hardened 2026-12-22 after a second independent review. Nothing here is accepted policy until a maintainer merges it.
 Scope: how an authorized agent turns "make a new scene with this person, character or artwork" into a provider generation without the user uploading anything, and how the result is registered for review.
-Companion documents: [COMPATIBILITY_MATRIX](COMPATIBILITY_MATRIX.md), [THREAT_MODEL](THREAT_MODEL.md), [PRIORITIZED_FIXES](PRIORITIZED_FIXES.md), [VERIFICATION_RECEIPT](VERIFICATION_RECEIPT.md).
+Companion documents: [COMPATIBILITY_MATRIX](COMPATIBILITY_MATRIX.md), [THREAT_MODEL](THREAT_MODEL.md), [PRIORITIZED_FIXES](PRIORITIZED_FIXES.md), [VERIFICATION_RECEIPT](VERIFICATION_RECEIPT.md), [CONSENTED_PHOTO_RUNBOOK](CONSENTED_PHOTO_RUNBOOK.md).
 
 ## Problem
 
@@ -16,41 +16,48 @@ The user wants an agent to resolve approved references from existing memory, mov
 
 ### D1. Extend VIS. Add no service.
 
-VIS is the system of record for asset identity, rights, consent and approval. `starlight-dam` stays a delivery runtime for bytes and transforms and must not become a second source of rights or approval. Resolving the two-DAM question is a maintainer decision and is listed as open below. The new code is one module, `core/reference-broker.mjs`, that runs inside code we already operate (CLI, HTTP gateway, worker).
+VIS is the system of record for asset identity, rights, consent and approval. `starlight-dam` stays a delivery runtime for bytes and transforms and must not become a second source of rights or approval. Resolving the two-DAM question is a maintainer decision and is listed as open below. The new code is a policy module (`core/reference-broker.mjs`), a resolver over existing VIS records (`core/reference-resolver.mjs`) and a small schema engine, all of which run inside code we already operate (CLI, HTTP gateway, worker).
 
 ### D2. Agents hold handles, never bytes or URLs.
 
-The model sees `ref:<first 16 hex of sha256>`, measured facts (dimensions, review state) and quoted metadata. It never receives a signed URL, a presigned upload URL or base64 for a private asset. `summarizeAssetForModel` is the only projection an agent gets.
+The model sees `ref:<first 16 hex of sha256>`, measured facts (dimensions, review state) and quoted metadata. It never receives a signed URL, a presigned upload URL or base64 for a private asset. `summarizeAssetForModel` is the only projection an agent gets. A title, tag or note that looks like an instruction, a link or a credential is withheld, not quoted.
 
 ### D3. One eligibility gate decides whether a reference may leave the vault.
 
-`evaluateReferenceEligibility` fails closed, uses allow-lists only, and reports every failing reason. A reference leaves only if all of these hold: authenticated actor; tenant match; pinned version (never `latest`) and verified hash; a review decision of `selected-development` or `approved-for-scope`; rights status inside the VIS vocabulary and not `blocked`; a declared `depicts_person` boolean; and a consent record that is attributed, unexpired (strict ISO date with a zone), unrevoked, scoped to `provider_reference` and lists the exact provider name (there is no wildcard). The asset, not the caller, decides whether likeness rules apply: if it depicts a person, or the purpose is `person_likeness`, the record also needs a named confirmer, a literal `subject_is_minor: false`, and for restricted providers an explicit provider-policy acknowledgement. A foreign or missing asset returns the single reason `asset_unavailable`, so the result cannot be used to probe another tenant's records.
+`evaluateReferenceEligibility` fails closed, uses allow-lists only, and reports every failing reason. A reference leaves only if all of these hold: authenticated actor; tenant match; asset id, pinned version (never `latest`) and verified hash; review ledger state `candidate` (so revoked, quarantined and archived assets refuse); catalogue approval `candidate` or `approved` (so rejected assets refuse); a review decision of `selected-development` or `approved-for-scope`; rights status inside the VIS vocabulary and not `blocked`; a declared `depicts_person` boolean; and a consent record that is attributed, unexpired (strict, real calendar date with a zone), unrevoked, scoped to `provider_reference` and listing the exact provider name. A missing field refuses. The asset, not the caller, decides whether likeness rules apply: if it depicts a person, or the purpose is `person_likeness`, the record also needs a named confirmer, a literal `subject_is_minor: false`, and for restricted providers an explicit provider-policy acknowledgement. Any other minor marker refuses even when the asset claims to show nobody. A foreign or missing asset returns the single reason `asset_unavailable`.
 
-Consent is data and is never an argument an agent can set. It is the resolved target of the `consentRef` pointer that the intake and review schemas already carry (`schemas/vis-intake.v1.json`, `schemas/vis-review.v1.json`), so the broker adds no second consent store. Scope clearances in `core/vis-review.mjs` gate publication to a destination; a reference grant gates a transfer to a provider. They are different actions and stay separate. The resolver that reads a `consentRef` target into the broker's consent shape (scopes, providers, expiry, attribution) is not built yet (F13). Rights default to `unknown` and do not by themselves block reference use, because rights govern publication and consent governs transfer. These are separate questions.
+Consent is data and is never an argument an agent can set. `core/reference-resolver.mjs` builds the broker's input from VIS records:
+
+- Approval is a signed `approve_use` receipt whose destination is `provider-reference:<provider>`. The stored signature is re-verified against the current review policy, a live clearance is required, and any later archive, delete, restore or revocation voids it.
+- Consent is a sidecar (`vis.reference-consent.v1`) named by that decision's `consentRef` as `consent:<id>#sha256:<digest>`. The signature therefore pins its exact bytes. Editing it voids the approval. This uses the pointer the intake and review schemas already carry, so there is no second consent store.
+
+Publication clearances and reference grants stay separate actions: one gates a destination, the other a transfer to a provider. In the resolver path rights must be `owned`, `generated-owned` or `licensed`, because `approve_use` already requires that.
 
 ### D4. Renditions by default.
 
-A reference leaves as a derived rendition unless the consent record carries `allow_master: true`.
+What leaves is the reference rendition when the record has one. The master leaves only when consent says `allow_master: true`. The resolver offers the library's preview rendition only if the consent lists that file's digest, so nothing unsigned can become the thing that is sent. The grant binds the digest, size and type of exactly that file.
 
 ### D5. Short, single-use, bound grants that re-check consent.
 
-`createReferenceGrant` takes the asset, actor, provider, purpose and job key, and runs the eligibility gate itself; a caller cannot pass in a verdict. It signs an HMAC over actor, workspace, asset hash, version, rendition, provider, purpose and job key. The default lifetime is 60 seconds, the cap is 300, and the grant never outlives the consent it rests on. `consumeReferenceGrant` requires the caller to name every bound field (hash, version, provider, purpose, job) and the current catalogue record of the asset. It checks the exact grant shape and a strict signature encoding, then expiry, actor and the expectation, then re-runs eligibility against the current record so consent revoked or expired after issue is honoured, and only then consumes the grant id. The in-memory store is for tests and single-process use and takes the caller's clock. Production needs an atomic store (Postgres row or Durable Object); that is a listed fix, not a done item.
+`createReferenceGrant` runs the eligibility gate itself; a caller cannot pass in a verdict. It signs an HMAC over actor, workspace, asset id, asset hash, version, rendition, content digest, size, type, provider, purpose and job key. The default lifetime is 60 seconds, the cap is 300, and the grant never outlives its consent. `consumeReferenceGrant` requires every identity field and the current catalogue record, checks the exact shape and signature, re-runs eligibility so a later revocation is honoured, and then consumes the id. Only a literal `true` from the store counts as first use. `createSqliteGrantStore` is atomic across processes on one host; more than one host needs a shared store with the same contract.
 
 ### D6. Verified transfer: nothing is sent until the bytes match.
 
-`streamVerifiedTransfer` accepts only byte chunks, copies each one, and by default holds the object (up to 32 MiB) until the SHA-256 and size match the catalogue, then writes it to the sink. A wrong or swapped object is therefore never uploaded, and a sink that reuses its buffer cannot change verified bytes. For objects too large to hold, `verifyBeforeSend: false` streams as it reads and calls `sink.abort()` on any failure; the caller must then not confirm. The provider "confirm" call happens only after success either way. The mismatch error does not return the digest it computed. Limits are validated integers.
+`transferWithGrant` is the authorising path. It consumes the grant, takes the digest, size and provider from it, opens the source only afterwards, and streams through `streamVerifiedTransfer`. That function copies each chunk and by default holds the object (up to 32 MiB) until digest and size match, then writes it. `verifyBeforeSend: false` requires `sink.abort`. Source and sink errors are replaced with `transfer_failed`, because adapter messages often carry signed URLs. `streamVerifiedTransfer` and `consumeReferenceGrant` stay exported as primitives; on their own they enforce less, and callers must not use them as the authorisation.
 
 ### D7. The provider prompt is the authenticated user's intent only.
 
-`buildProviderPrompt` rejects links of any scheme, quoted-metadata markers and hidden characters (every Unicode format character, variation selectors, fillers and tag characters; ordinary line breaks and tabs are allowed). Handles must match `ref:<16 hex>`, be unique, and respect the per-model reference limit. Asset metadata is never concatenated. The module cannot tell whether an agent pasted metadata into the intent, so the caller must pass the user's own message. `flagInstructionShaped` is a tripwire for the model-facing summary, not a security boundary: it deletes invisible characters, folds common Cyrillic and Greek lookalikes, flags mixed-script words, tag characters, role markers and chat-template tokens, and matches a short phrase list. It misses leetspeak, character spacing, other languages and paraphrase. The boundary is authority: no text an agent reads can change rights, approvals, grants or webhooks, because those are not exposed as agent tools in the broker path.
+`buildProviderPrompt` requires a provider and a listed model, so the reference limit is the real one. It rejects links with or without a scheme, `data:` and `mailto:`, credential-shaped strings, long hex digests, quoted-metadata markers and hidden characters. Handles must match `ref:<16 hex>` and be unique. Asset metadata is never concatenated. The module cannot tell whether an agent pasted metadata into the intent, so the caller must pass the user's own message. `flagInstructionShaped` is a tripwire for the model-facing summary, not a security boundary: it misses leetspeak, character spacing, other languages and paraphrase. The boundary is authority: no text an agent reads can change rights, approvals, grants or webhooks, because those are not exposed as agent tools in the broker path.
 
-### D8. Jobs are idempotent and never resubmitted on ambiguity.
+### D8. One claimed submission per job, never resubmitted on ambiguity.
 
-`deriveJobKey` hashes actor, provider, model, prompt, the sorted references (hash, version and rendition) and canonicalised parameters, and refuses values JSON would silently change. `nextJobAction` returns `reconcile_with_provider` for any record that shows an attempt without a provider job id, including a failed retryable record at the submit stage, and never `submit_generation` twice. Retry requires a literal `retryable: true`. The caller must persist state `submitting` before it calls the provider; `submit_generation` carries that precondition. A resubmission is a second charge.
+`deriveJobKey` hashes actor, provider, model, prompt, the sorted references and canonicalised parameters. `nextJobAction` polls or reconciles any record with a provider job id of any type or any attempt marker, and retries only stages that cannot spend (`transfer_references`, `fetch_and_verify`, `register_candidate`). `submitOnce` is the path to a paid call: it re-checks every reference against the record read now, recomputes the job key, requires it to match the job record, takes an atomic claim and only then calls the provider. A claim is never released, so a failed call is reconciled by hand or by provider lookup. `createSqliteSubmissionClaims` holds this across processes on one host. Code that calls a provider directly, without `submitOnce`, gets none of this.
+
+This prevents paying twice for one job. It does not quote or cap spend; that belongs to the wiring work (F11).
 
 ### D9. Results are candidates with a derivative edge.
 
-Each output is recorded with `vis.derivative-edge.v1` ([schema](../../schemas/vis-derivative-edge.v1.json)); the runtime validator is driven by that file, so the two cannot drift: child hash, one to sixteen distinct parents with version and grant id, generation facts (provider, model, provider job id, job key, prompt hash, cost), and a status forced to `rights_status: unknown`, `approval_status: candidate`, `publishable: false`. Nothing in the record can promote itself. Approval stays with the existing human gate. Archive writes to R2 stay behind the human gate in issue #41. The existing single `parent` field cannot represent multi-reference generation, which is why a separate edge record is needed.
+Each output is recorded with `vis.derivative-edge.v1` ([schema](../../schemas/vis-derivative-edge.v1.json)); the runtime validator is driven by that file, and a schema keyword it cannot enforce fails at load: child hash, one to sixteen distinct parents with version and grant id, generation facts (provider from a fixed list, model, provider job id, job key, prompt hash, cost), and a status forced to `rights_status: unknown`, `approval_status: candidate`, `publishable: false`. Nothing in the record can promote itself. Approval stays with the existing human gate. Archive writes to R2 stay behind the human gate in issue #41. The record checks the shape of a grant id, not that the grant existed. The existing single `parent` field cannot represent multi-reference generation, which is why a separate edge record is needed.
 
 ## Where the bytes move (the central finding)
 
@@ -64,7 +71,12 @@ Recommendation: ship route A behind the broker now for Higgsfield (the only prov
 
 ## Independent review
 
-A fresh-context reviewer attacked the first version of the module and reported 16 numbered findings: 2 high, 9 medium and 5 low. Nine representative findings were reproduced again independently before any change: likeness rules skippable by choosing another purpose, a minor check that failed open, grant binding not enforced on consume, a grant minted from a hand-made verdict, wrong bytes reaching the sink before verification, an ambiguous submit being retried, prototype-key providers, and tripwire and sanitiser bypasses. The rest rest on the reviewer's own runs. The module was rewritten to the design above and every finding has a regression test. A 200,000-case differential fuzz of the derivative validator against an independent schema evaluator found 0 inputs the runtime accepts and the schema rejects (57,845 before). It also found 3,366 inputs the runtime rejects and that evaluator accepts; each is a deliberate extra check (date format, maximum length, safe-integer limits, duplicate or self parents). Residual risk is listed in D7 and in the threat model.
+Two rounds, each by a fresh-context agent told to break the code.
+
+1. First version: 16 findings (2 high, 9 medium, 5 low). The module was rewritten.
+2. The rewrite: 16 more (2 high, 6 medium, 8 low), all reproduced from the reviewer's scripts before any change. The high ones: a signed `revoke_rights` left the asset eligible, and a "reference" grant could send the full master.
+
+Each second-round finding has a `review N` regression test or a resolver test, except these, which are limits of a library and are stated instead: the low-level primitives remain callable (D6), a caller can bypass `submitOnce` (D8), intent authorship cannot be proven (D7), and the tripwire misses remain. The resolver was written after the second round and has not had its own independent review. Both reviewers share the maker's model provider, so a different-provider review is still required.
 
 ## Rejected alternatives
 
@@ -78,13 +90,13 @@ A fresh-context reviewer attacked the first version of the module and reported 1
 
 - A new generation path is one handle, one grant, one verified transfer and one candidate record. No upload step.
 - The same code refuses the live experiment run on 2026-12-07, because no consent record existed for that asset. That experiment ran under the owner's explicit mission instruction; production runs would not (see receipt).
-- Cost and consent controls move from prompt text to code and data.
+- Consent controls and the duplicate-submission guard move from prompt text to code and data. Spend quotes and caps do not exist in this code yet.
 - The derivative-edge record needs a catalogue table or column. A database migration is a human-gated change and is not part of this PR.
 
 ## Open decisions (maintainer)
 
 1. Two-DAM ruling: confirm VIS as the rights and approval authority and `starlight-dam` as delivery only.
-2. Photograph consent intake: where a consented person photograph and its consent sidecar live in Drive, and who attests it.
+2. Photograph consent intake: the format and checks now exist ([runbook](CONSENTED_PHOTO_RUNBOOK.md)). Where a consented photograph and its sidecar live, and who attests, is still open.
 3. Issue #41 gate for R2 archive writes: unchanged by this ADR.
 4. Hosted VIS MCP exposure of broker tools. Belongs to the lane that owns the MCP surface; this PR adds no MCP tools.
 5. Provider credentials held server-side for route C, with caps.
