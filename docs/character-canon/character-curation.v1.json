@@ -44,8 +44,8 @@
   ],
   "founder_editorial_cast": [
     {
-      "identity": "Mini Frank / Echo lineage",
-      "asset_id": "mini-frank-model",
+      "identity": "Mini Frank (host.frank)",
+      "asset_id": "AST-MF-V5-SHEET",
       "role": "Founder and editorial host",
       "surface": "FrankX teaching, founder stories, demonstrations",
       "why": "The verified model sheet preserves a recognizable human author.",
@@ -183,17 +183,16 @@
     {
       "asset_id": "mini-frank-model",
       "sha256": "9a7553c440c7bf5c7a1a88a039aa42112dddf295cb29a3a0d82afdda321d5b7f",
-      "source_state": "approved_identity",
+      "source_state": "superseded",
       "figma_image_node_id": "78:98",
-      "editorial_bucket": "established_identity_anchor",
+      "editorial_bucket": "hold_do_not_default",
       "recommended_for": [
-        "Identity continuity",
-        "Founder/editorial cast reference"
+        "Historical comparison only"
       ],
       "avoid_for": [
         "Do not promote a rendition over the source sheet. Public-use approval remains separate."
       ],
-      "reason": "Verified established identity/silhouette source; preserve original anchors.",
+      "reason": "Superseded by host.frank V5. Exclude from generation and default reference retrieval.",
       "approval_changed": false
     },
     {

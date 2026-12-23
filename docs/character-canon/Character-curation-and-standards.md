@@ -1,5 +1,7 @@
 # Character curation — Working recommendations, 17 November 2026
 
+For FrankX Mini Me, resolve `host.frank` V5 (`AST-MF-V5-SHEET`) and `mini-cast-model` as separate anchors. Retire the October host sheet even when a historical manifest verifies it. Use clear sky or steel-blue visible eyes, swept warm brown curls, full trimmed beard and black crew neck. Amsterdam governs Living Worlds styling and opaque sunglasses only. Distinguish Nilo, Brio and Riff from unnamed robots and provider mascots. Verify the actual model inputs and inspect every output crop. Reference approval never grants publication.
+
 Recover the full existing cast before selecting a surface-specific ensemble. Moss for memory, Luma for design, Sable for research and Morel for capture are editorial proposals, not founder-approved role assignments. The historical `working_identity_default` bucket must not be interpreted as canon approval. Keep Mini Frank / Nilo / Brio / Riff as the founder/editorial cast. Use the porcelain/navy three-arc Queen study as the working coordination direction; it does not replace the specialists or select a new public master.
 
 These are recommendations for future briefs and reference selection. Existing identity authority, rights and publication states are unchanged. No audience study, brand-recognition test or commercial performance result is claimed.
@@ -12,7 +14,7 @@ These are recommendations for future briefs and reference selection. Existing id
 | Luma | `SL-C006-luma` | Design studio, creative kits, critique and prototypes | Keep her optional and quiet in forms. Do not make every botanical worker another top-level mascot. |
 | Sable | `SL-C004-sable` | Research briefs, source maps, evidence comparison | Never let cunning imply certainty. Avoid unlabeled generated citations or assigning Sable to a model provider. |
 | Morel | `SL-C007-morel` | Notes, personal knowledge kits, capture onboarding | Keep him distinct from Moss: Morel captures the note; Moss curates accumulated context. Do not make retention authority part of the personality. |
-| Mini Frank / Echo lineage | `mini-frank-model` | FrankX teaching, founder stories, demonstrations | Avoid using the founder likeness as a generic institutional worker or treating a new rendition as an approved likeness. |
+| Mini Frank (host.frank) | `AST-MF-V5-SHEET` | FrankX teaching, founder stories, demonstrations | Avoid using the founder likeness as a generic institutional worker or treating a new rendition as an approved likeness. |
 | Nilo | `mini-cast-model` | Founder-led tutorials and build explanations | Keep the working name and model-provider assignment separate; never label this as the official Codex mascot. |
 | Brio | `mini-cast-model` | Workshops, build narratives and making | Do not silently rename Brio/Biro variants or present the character as official Claude artwork. |
 | Riff | `mini-cast-model` | Community stories, music/making and informal teaching | Avoid using Riff as the default enterprise-control identity or equating him with an official vendor mascot. |

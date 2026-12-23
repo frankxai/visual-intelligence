@@ -47,6 +47,13 @@ test('public-ready states carry cleared rights', () => {
 
 test('an approved identity binds one asset digest', () => {
   for (const c of characters.filter((x) => x.state === 'approved-identity')) {
+    if (c.id === 'starlight.house.mini-frank') {
+      assert.equal(c.identity_revision, 'V5');
+      assert.deepEqual(c.sources, ['vis:AST-MF-V5-SHEET']);
+      assert.equal(c.approved_sha256, undefined);
+      assert.equal(c.approved_sha256_commitment, 'ffbc71301d7a0aebcd6c0c07eac40d8c0fd07b0adea1345076d2e338094e91a3');
+      continue;
+    }
     assert.match(c.approved_sha256 ?? '', /^[0-9a-f]{64}$/, `${c.id} is approved without a sha256`);
   }
 });

@@ -370,3 +370,18 @@ test('harvest fixture: ensemble rows do not change which identity a name resolve
   assert.ok(!hare.editions.some(e => e.edition === 'ensemble'))
   assert.equal((await resolveCharacter({ name: 'Test Giraffe' }, HARVEST)).status, 'not_found')
 })
+
+test('legacy host originals and relabelled V5 impostors are never positive references', async () => {
+  const manifestPath = join(mkdtempSync(join(tmpdir(),'vis-host-')), 'test.json')
+  const rows = [
+    {identity_name:'Entirely renamed',sha256:'9a7553c440c7bf5c7a1a88a039aa42112dddf295cb29a3a0d82afdda321d5b7f'},
+    {identity_name:'Mini Frank',aliases:['FrankX Mini Me'],sha256:sha('renamed')},
+    {identity_name:'Founder',stable_id:'host.frank',sha256:sha('fake V5')}
+  ]
+  writeFileSync(manifestPath,JSON.stringify(rows.map(r=>({...r,status:'original',edition:'V5',drive_file_id:'test'}))))
+  for (const name of ['Entirely renamed','Mini Frank','FrankX Mini Me','Founder']) {
+    const r = await resolveCharacter({name},{manifestPath})
+    assert.equal(r.positive_references.length,0)
+    assert.equal(r.rejected_lineages[0].use_as_positive_reference,false)
+  }
+})
