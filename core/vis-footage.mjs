@@ -300,16 +300,24 @@ function readConcepts(text, lexicon, { forgiving = false } = {}) {
 
 /** A question becomes wanted concepts, unwanted concepts and leftover words. */
 export function parseQuestion(text, lexicon) {
-  const { found } = readConcepts(text, lexicon, { forgiving: true })
   const wanted = new Map(), unwanted = new Set(), leftover = []
-  let negated = 0
-  for (const item of found) {
-    if (!item.ids.length && NEGATIONS.has(item.token)) { negated = 2; continue }
-    if (negated && JOINERS.has(item.token)) { negated = 2; continue }
-    for (const id of item.ids) negated ? unwanted.add(id) : wanted.set(id, Math.max(item.sure, wanted.get(id) || 0))
-    if (item.ids.length) { negated = negated ? 1 : 0; continue }
-    if (negated) { negated--; continue }
-    if (!STOPWORDS.has(item.token) && item.word.length > 1) leftover.push(item.word)
+  /** "no people and evening light" still wants evening light: "and" only carries a "no" to things. */
+  const carries = id => /^(people|plates|address):/.test(id) || (id.startsWith('term:') && !lexicon.entries.get(id)?.group)
+  // A comma starts a new requirement, so a "no" never reaches past it.
+  for (const clause of String(text).split(/[,;.!?\n]+/)) {
+    let reach = 0, joined = false, afterNo = false
+    for (const item of readConcepts(clause, lexicon, { forgiving: true }).found) {
+      if (!item.ids.length && NEGATIONS.has(item.token)) { reach = 2; joined = false; continue }
+      if (afterNo && JOINERS.has(item.token)) { reach = 2; joined = item.token === 'und' || item.token === 'and'; continue }
+      if (item.ids.length) {
+        const no = reach > 0 && (!joined || item.ids.every(carries))
+        for (const id of item.ids) no ? unwanted.add(id) : wanted.set(id, Math.max(item.sure, wanted.get(id) || 0))
+        reach = 0; joined = false; afterNo = no
+        continue
+      }
+      if (reach) { reach--; continue }
+      if (!STOPWORDS.has(item.token) && item.word.length > 1) leftover.push(item.word)
+    }
   }
   if (unwanted.has('people:yes')) { unwanted.delete('people:yes'); wanted.delete('people:yes'); wanted.set('people:no', 1) }
   for (const field of ['plates', 'address']) if (unwanted.delete(`${field}:yes`)) wanted.set(`${field}:no`, 1)

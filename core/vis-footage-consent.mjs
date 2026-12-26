@@ -91,9 +91,9 @@ LEFT JOIN footage_consent_event e ON e.event_id = (SELECT MAX(event_id) FROM foo
  * - the asset's own hash and the hash of each file now at its paths (a path can be overwritten)
  * - every recorded source in asset_derivative (a resized copy has a new hash but the same people)
  * With ownHashOnly the current paths are left out, for callers that hash the file themselves.
+ * Callers that check many rows one by one pass footage, so it is read once.
  */
-export function attachFootageChannels(db, assets, { ownHashOnly = false } = {}) {
-  const footage = loadFootage(db)
+export function attachFootageChannels(db, assets, { ownHashOnly = false, footage = loadFootage(db) } = {}) {
   if (!footage.size) return assets
   const live = db.prepare('SELECT DISTINCT v.sha256 FROM asset_location l JOIN asset_version v ON v.version_id = l.version_id WHERE l.asset_id = ? AND l.exists_now = 1')
   const sources = db.prepare('SELECT d.source_asset_id AS asset_id, a.source_hash FROM asset_derivative d JOIN asset a ON a.asset_id = d.source_asset_id WHERE d.derived_asset_id = ?')
@@ -123,8 +123,8 @@ export function attachFootageChannels(db, assets, { ownHashOnly = false } = {}) 
 }
 
 /** Reason the bytes about to leave may not, checked on the file itself rather than the index. */
-export function footageFileBlocker(db, asset, fileSha256, channel) {
-  const entry = loadFootage(db).get(fileSha256)
+export function footageFileBlocker(footage, asset, fileSha256, channel) {
+  const entry = footage.get(fileSha256)
   if (entry && !entry.cleared.channels.includes(channel)) return `the file is client footage without consent for ${channel}`
   if (Array.isArray(asset?.footage_channels) && fileSha256 !== asset.source_hash) return 'the file was changed since consent'
   return null

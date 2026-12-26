@@ -229,7 +229,7 @@ test('found by the hostile tester: plans, swapped files, resized copies, free te
   const id = Object.fromEntries(db.prepare('SELECT title, primary_path, asset_id FROM asset').all().map(row => [path.basename(row.primary_path), row.asset_id]))
   const gate = (name, options) => assetPublishGate(getAsset(db, id[name]), options).allowed
   // Derivative plans select their own row.
-  const plan = () => planAssetDerivatives(db, { assets: [id['client.jpg']], preset: 'website' }).items[0].publish_gate.allowed
+  const plan = () => planAssetDerivatives(db, [id['client.jpg']], { preset: 'website' }).items[0].publish_gate.allowed
   assert.equal(plan(), false)
   // A resized copy follows its original.
   assert.equal(gate('small.jpg', { channel: 'website' }), true)
@@ -269,4 +269,27 @@ test('found by the hostile tester: plans, swapped files, resized copies, free te
   indexProject({ root })
   assert.equal(gate('hero.jpg', { channel: 'website' }), false)
   assert.ok(own)
+})
+
+test('a "no" ends at a comma and at the thing it names', t => {
+  const { db, shas: [a, b], load } = project(t, ['a.jpg', 'b.jpg'])
+  load([record(a, { description: 'Carport im Abendlicht.' }), record(b, { people: 'yes', plates: 'yes', description: 'Carport mit Kran und Schuppen.' })])
+  const find = text => findFootage(db, text, { vocabulary }).results.map(item => item.sha256)
+  for (const text of ['finished carport, no people, evening light', 'fertiger Carport, ohne Personen, Abendlicht', 'carport no people evening light', 'carport no people and evening light', 'Carport ohne Personen und Kennzeichen im Abendlicht', 'Carport ohne Kran und Schuppen']) assert.deepEqual(find(text), [a], text)
+})
+
+test('upload plans fill the limit with allowed assets, and presets carry their channel', t => {
+  const { db, shas: [sha], load } = project(t, ['client.jpg', 'own.jpg'])
+  approve(db); load([record(sha)])
+  db.prepare("UPDATE asset SET first_seen_at = '2099-01-01' WHERE source_hash = ?").run(sha)
+  assert.equal(planStorageUpload(db, { target: 'vercel-blob', limit: 1 }).plan.items.length, 1)
+  const id = db.prepare('SELECT asset_id FROM asset WHERE source_hash = ?').get(sha).asset_id
+  const allowed = (preset, intendedUse) => planAssetDerivatives(db, [id], { preset, intendedUse }).items[0].publish_gate.allowed
+  assert.equal(allowed('website'), false)
+  grant(db, sha, ['website'])
+  assert.equal(allowed('website'), true)
+  assert.equal(allowed('cloudinary'), true)
+  assert.equal(allowed('social'), false)
+  assert.equal(allowed('nft'), false)
+  assert.equal(allowed('website', 'tiktok clip'), false)
 })

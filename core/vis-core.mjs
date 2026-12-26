@@ -3917,6 +3917,7 @@ const DERIVATIVE_PRESETS = {
     aliases: ['web', 'site', 'route'],
     label: 'Website Derivatives',
     intendedUse: 'website derivative and owned route use',
+    channel: 'website',
     description: 'Responsive website-ready image/video/audio variants for owned routes and Codex implementation packets.',
     variants: {
       image: [
@@ -3980,6 +3981,7 @@ const DERIVATIVE_PRESETS = {
     aliases: ['web3', 'ipfs', 'mint'],
     label: 'NFT/Web3 Readiness',
     intendedUse: 'NFT metadata and mint readiness derivative use',
+    channel: 'nft',
     description: 'Image and metadata variants for human-approved NFT/IPFS/R2 collection preparation.',
     variants: {
       image: [
@@ -3993,6 +3995,7 @@ const DERIVATIVE_PRESETS = {
     aliases: ['dam', 'cdn', 'delivery'],
     label: 'Cloudinary Delivery',
     intendedUse: 'Cloudinary production delivery derivative use',
+    channel: 'website',
     description: 'Production DAM/CDN delivery variants while preserving Cloudinary as an adapter, not the VIS source of truth.',
     variants: {
       image: [
@@ -4043,6 +4046,8 @@ export function planAssetDerivatives(dbOrRoot, assetRefs = [], args = {}) {
       planId,
       outputRoot,
       intendedUse,
+      // A use the caller wrote replaces the preset's, so its channel no longer applies.
+      channel: intendedUse === preset.intendedUse ? preset.channel : null,
     }))
     const allVariants = items.flatMap(item => item.variants)
     const plannedVariants = allVariants.filter(variant => variant.status === 'planned')
@@ -4183,7 +4188,7 @@ LIMIT 1
 }
 
 function buildDerivativePlanItem(asset, context) {
-  const publishGate = assetPublishGate(asset, { intendedUse: context.intendedUse })
+  const publishGate = assetPublishGate(asset, { intendedUse: context.intendedUse, channel: context.channel })
   const variants = derivativeVariantsForAsset(asset, context.preset).map(variant => buildDerivativeVariant(asset, variant, publishGate, context))
   const itemBlockers = []
   if (!asset.absolute_path) itemBlockers.push('missing-local-path')
