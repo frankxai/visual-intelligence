@@ -397,3 +397,14 @@ test('command line: a template on stdout is valid JSON and skipped files are nam
   assert.match(run.stderr, /phone\.HEIC/)
   assert.match(run.stderr, /leer\.jpg/)
 })
+
+test('"not vertical" leaves out tall files, not landscape files that could be cropped', t => {
+  const { db, shas: [tall, wide, noSize, noSizeWide], load } = project(t, ['a.jpg', 'b.jpg', 'c.jpg', 'd.jpg'])
+  load([
+    record(tall, { width: 1080, height: 1920 }), record(wide, { width: 1920, height: 1080 }),
+    record(noSize, { width: null, height: null }), record(noSizeWide, { width: null, height: null, vertical_ok: false }),
+  ])
+  const find = text => findFootage(db, text, { vocabulary }).results.map(item => item.sha256).sort()
+  for (const text of ['carport not vertical', 'Carport nicht hochkant']) assert.deepEqual(find(text), [wide, noSizeWide].sort(), text)
+  assert.deepEqual(find('Carport hochkant'), [tall, wide, noSize].sort())
+})

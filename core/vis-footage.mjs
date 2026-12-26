@@ -346,6 +346,18 @@ function indexRecord(entry, lexicon) {
   return { entry, concepts, groups, work, words: new Set(stems(text)), folder: fold(record.file) }
 }
 
+/** Whether something the question rules out is there, by the description or by a fixed field. */
+function isPresent(id, doc) {
+  const [kind, value] = id.split(':')
+  const { record } = doc.entry
+  if (kind === 'stage' || kind === 'media') return record[kind] === value || doc.concepts.has(id)
+  if (kind === 'vertical') {
+    // vertical_ok only says a crop would work, which is true of many landscape shots. The shape decides.
+    return record.width && record.height ? record.height > record.width : record.vertical_ok === true
+  }
+  return doc.concepts.has(id)
+}
+
 /** Points for one wanted concept, or null when the record rules itself out. */
 function pointsFor(id, doc, lexicon) {
   const [kind, value] = id.split(':')
@@ -392,7 +404,7 @@ export function findFootage(db, question, { vocabulary, limit = 5, channel = nul
   const hits = []
   for (const doc of docs) {
     let score = 0
-    let out = [...unwanted].some(id => doc.concepts.has(id) || (id.startsWith('stage:') && `stage:${doc.entry.record.stage}` === id) || (id.startsWith('media:') && `media:${doc.entry.record.media}` === id))
+    let out = [...unwanted].some(id => isPresent(id, doc))
     for (const [id, sure] of wanted) {
       const points = pointsFor(id, doc, lexicon)
       if (points === null) { out = true; break }
