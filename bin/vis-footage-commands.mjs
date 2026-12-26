@@ -59,12 +59,13 @@ export async function runFootage(args, projectRoot) {
       if (!rest[0]) throw new Error('Name a folder')
       const result = buildFootageTemplate(db, rest[0], config)
       const output = one('--output') || one('-o')
+      // Warnings go to stderr, so a template piped from stdout stays valid JSON.
+      if (result.unsupported.length) console.error(`${result.unsupported.length} files in a format VIS does not index, for example ${result.unsupported[0]}. Convert them first.`)
+      for (const item of result.unreadable) console.error(`Could not read ${item.file}: ${item.error}`)
       if (!output) return json(result.records)
       if (fs.existsSync(output)) throw new Error(`${output} exists. Choose a new name so finished descriptions are not lost.`)
       fs.writeFileSync(output, `${JSON.stringify(result.records, null, 2)}\n`)
       console.log(`${result.records.length} new, ${result.already_described} already described, ${result.duplicates} duplicates`)
-      if (result.unsupported.length) console.log(`${result.unsupported.length} files in a format VIS does not index, for example ${result.unsupported[0]}. Convert them first.`)
-      for (const item of result.unreadable) console.log(`Could not read ${item.file}: ${item.error}`)
       return
     }
     if (command === 'import') {

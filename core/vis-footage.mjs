@@ -286,7 +286,7 @@ function readConcepts(text, lexicon, { forgiving = false } = {}) {
     const word = list[i]
     let ids = [], sure = 0.8
     if (word.length >= 7) ids = splitCompound(word, lexicon)
-    if (!ids.length && forgiving && word.length >= 5 && !STOPWORDS.has(tokens[i])) {
+    if (!ids.length && forgiving && word.length >= 5 && !STOPWORDS.has(tokens[i]) && !NEGATIONS.has(tokens[i])) {
       const max = word.length >= 9 ? 2 : 1
       let best = max + 1, hit = null
       for (const key of lexicon.fuzzy) { const d = distance(word, key, max); if (d < best) { best = d; hit = key } }

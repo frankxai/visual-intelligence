@@ -3912,6 +3912,9 @@ VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   }
 }
 
+/** The one channel a preset serves, or null when it serves several, such as social. */
+export const derivativePresetChannel = id => DERIVATIVE_PRESETS[id]?.channel || null
+
 const DERIVATIVE_PRESETS = {
   website: {
     aliases: ['web', 'site', 'route'],

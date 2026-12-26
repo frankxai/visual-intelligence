@@ -7,6 +7,7 @@ import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { assetPublishGate, executeStorageUpload, exportCloudinaryManifest, exportNftMetadataReport, getAsset, indexProject, openVisDatabase, planAssetDerivatives, planStorageUpload, recordPublication } from '../core/vis-core.mjs'
+import { compareAssetPlacements } from '../core/placement-studio.mjs'
 import { loadFootage, recordCheck, recordConsent } from '../core/vis-footage-consent.mjs'
 import { EXAMPLE_VOCABULARY, buildFootageTemplate, findFootage, importFootage, loadVocabulary, usableFootage } from '../core/vis-footage.mjs'
 
@@ -361,4 +362,38 @@ test('the NFT report opens with consent for nft and only then', t => {
   assert.equal(ready(), 0)
   grant(db, sha, ['nft'])
   assert.equal(ready(), 1)
+})
+
+test('"nicht" is a no, not a typo for "night"', t => {
+  const { db, shas: [a, b], load } = project(t, ['a.jpg', 'b.jpg'])
+  load([record(a, { description: 'Carport bei Nacht.' }), record(b, { stage: 'during', description: 'Carport im Bau.' })])
+  const find = text => findFootage(db, text, { vocabulary }).results.map(item => item.sha256)
+  assert.deepEqual(find('Carport nicht fertig'), [b])
+  assert.deepEqual(find('carport not finished'), [b])
+  assert.equal(find('Carport bei Nahct')[0], a)
+})
+
+test('placement frames open only for the channel they serve', t => {
+  const { db, shas: [sha], load } = project(t, ['a.jpg'])
+  approve(db); load([record(sha)])
+  const id = db.prepare('SELECT asset_id FROM asset').get().asset_id
+  const open = frameId => compareAssetPlacements(db, { frameId, assetIds: [id] }).candidates[0].publish_gate.allowed
+  const frames = ['frankx-hero', 'arcanea-lore-card', 'starlight-og-social']
+  assert.deepEqual(frames.map(open), [false, false, false])
+  grant(db, sha, ['website'])
+  assert.deepEqual(frames.map(open), [true, false, false])
+  grant(db, sha, ['nft'])
+  assert.deepEqual(frames.map(open), [false, true, false])
+})
+
+test('command line: a template on stdout is valid JSON and skipped files are named on stderr', t => {
+  const { root } = project(t, ['seed.jpg'])
+  const inbox = path.join(root, 'handy')
+  fs.mkdirSync(inbox)
+  fs.writeFileSync(path.join(inbox, 'phone.HEIC'), 'x')
+  fs.writeFileSync(path.join(inbox, 'leer.jpg'), '')
+  const run = spawnSync(process.execPath, [CLI, 'footage', 'template', inbox, '--root', root], { encoding: 'utf8' })
+  assert.deepEqual(JSON.parse(run.stdout), [])
+  assert.match(run.stderr, /phone\.HEIC/)
+  assert.match(run.stderr, /leer\.jpg/)
 })
