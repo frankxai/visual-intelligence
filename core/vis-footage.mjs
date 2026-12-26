@@ -2,13 +2,13 @@
  * footage.v1: descriptions of client photos and videos, stored beside the asset record and linked
  * by sha256. Template, import, find and usable. Import never sets consent or a person's check.
  */
-import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { assetPublishGate, detectDimensions, detectMediaType, loadConfig, walkMediaFiles } from './vis-core.mjs'
-import { CHECK_FIELDS, loadFootage, normalizeChannel } from './vis-footage-consent.mjs'
+import { hashFile } from './vis-file-hash.mjs'
+import { CHECK_FIELDS, attachFootageChannels, loadFootage, normalizeChannel } from './vis-footage-consent.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 export const EXAMPLE_VOCABULARY = path.join(HERE, '..', 'templates', 'footage-vocabulary.example.json')
@@ -19,16 +19,6 @@ const MAX_IMPORT_BYTES = 64 * 1024 * 1024
 const UNSUPPORTED = new Set(['.heic', '.heif', '.dng', '.tif', '.tiff', '.avi', '.mkv', '.mts'])
 
 // Files
-
-export function hashFile(filePath) {
-  const hash = crypto.createHash('sha256')
-  const buffer = Buffer.allocUnsafe(1024 * 1024)
-  const fd = fs.openSync(filePath, 'r')
-  try {
-    for (let n; (n = fs.readSync(fd, buffer, 0, buffer.length, null)) > 0;) hash.update(buffer.subarray(0, n))
-  } finally { fs.closeSync(fd) }
-  return hash.digest('hex')
-}
 
 function probe(filePath, media) {
   if (media === 'image') {
@@ -367,8 +357,8 @@ WHERE l.exists_now = 1 ORDER BY l.is_primary DESC, l.absolute_path`).all()
   return paths
 }
 
-function present(entry, file) {
-  const { record, consent, cleared } = entry
+function present(entry, file, cleared = entry.cleared) {
+  const { record, consent } = entry
   return { ...record, path: file || null, consent, checked_by: entry.checked_by || null, cleared_channels: cleared.channels, not_cleared_because: cleared.reason }
 }
 
@@ -399,11 +389,12 @@ export function findFootage(db, question, { vocabulary, limit = 5, channel = nul
     if (score > 0) hits.push({ doc, score })
   }
   hits.sort((a, b) => b.score - a.score || a.doc.entry.sha256.localeCompare(b.doc.entry.sha256))
-  const paths = livePaths(db)
+  const judge = footageJudge(db)
   return {
     question: text, understood, total: hits.length,
     results: hits.slice(0, size).map(({ doc, score }) => {
-      return { score: Math.round(score * 100) / 100, ...present(doc.entry, paths.get(doc.entry.sha256)?.[0]) }
+      const { file, ...cleared } = judge(doc.entry)
+      return { score: Math.round(score * 100) / 100, ...present(doc.entry, file, cleared) }
     }),
   }
 }
@@ -411,26 +402,38 @@ export function findFootage(db, question, { vocabulary, limit = 5, channel = nul
 // Usable
 
 /**
- * Files that may be used on one channel. Consent, the person's check, and the existing rights and
- * approval must all agree, and the file on disk must still be the one consent was given for.
+ * Judges one file: consent, the person's check, and the existing rights and approval must all agree,
+ * and the file on disk must still be the one consent was given for. Returns the channels left.
  */
+function footageJudge(db) {
+  const assets = new Map()
+  const rows = attachFootageChannels(db, db.prepare('SELECT asset_id, source_hash, media_type, rights_status, approval_status FROM asset').all(), { ownHashOnly: true })
+  for (const row of rows) (assets.get(row.source_hash) || assets.set(row.source_hash, []).get(row.source_hash)).push(row)
+  const paths = livePaths(db)
+  return entry => {
+    const candidates = paths.get(entry.sha256) || []
+    const no = reason => ({ channels: [], reason, file: candidates[0] || null })
+    if (!entry.cleared.channels.length) return no(entry.cleared.reason)
+    const same = assets.get(entry.sha256)
+    if (!same) return no('not in the catalog yet, so rights are unknown')
+    const channels = entry.cleared.channels.filter(channel => same.every(row => row.footage_channels.includes(channel)))
+    if (!channels.length) return no('the original it was made from has no consent')
+    const refusal = same.map(row => assetPublishGate(row, { channel: channels[0] })).find(gate => !gate.allowed)
+    if (refusal) return no(refusal.blockers[0])
+    const file = candidates.find(candidate => { try { return hashFile(candidate) === entry.sha256 } catch { return false } })
+    return file ? { channels, reason: null, file } : no('file is missing or was changed since consent')
+  }
+}
+
+/** Files that may be used on one channel, and the rest with the reason. */
 export function usableFootage(db, channelName) {
   const channel = normalizeChannel(channelName)
-  const assets = new Map()
-  for (const row of db.prepare('SELECT asset_id, source_hash, media_type, rights_status, approval_status FROM asset').all()) (assets.get(row.source_hash) || assets.set(row.source_hash, []).get(row.source_hash)).push(row)
-  const paths = livePaths(db)
+  const judge = footageJudge(db)
   const usable = [], blocked = []
   for (const entry of loadFootage(db).values()) {
-    const block = reason => blocked.push({ sha256: entry.sha256, file: entry.record.file ?? null, reason })
-    if (!entry.cleared.channels.length) { block(entry.cleared.reason); continue }
-    if (!entry.cleared.channels.includes(channel)) { block(`no consent for ${channel}`); continue }
-    const rows = assets.get(entry.sha256)
-    if (!rows) { block('not in the catalog yet, so rights are unknown'); continue }
-    const refusal = rows.map(row => assetPublishGate({ ...row, footage_channels: entry.cleared.channels }, { intendedUse: `${channel} footage`, channel })).find(gate => !gate.allowed)
-    if (refusal) { block(refusal.blockers[0]); continue }
-    const file = (paths.get(entry.sha256) || []).find(candidate => { try { return hashFile(candidate) === entry.sha256 } catch { return false } })
-    if (!file) { block('file is missing or was changed since consent'); continue }
-    usable.push(present(entry, file))
+    const { file, ...cleared } = judge(entry)
+    if (cleared.channels.includes(channel)) usable.push(present(entry, file, cleared))
+    else blocked.push({ sha256: entry.sha256, file: entry.record.file ?? null, reason: cleared.reason || `no consent for ${channel}` })
   }
   return { channel, usable, blocked }
 }

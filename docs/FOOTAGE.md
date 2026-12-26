@@ -29,11 +29,13 @@ All of these must hold. Anything missing means no.
 1. Consent is `granted`, with evidence, by a named person, and the channel is listed. There is no channel called "all".
 2. `people`, `plates` and `address` are each `no`, or a named person checked the file (`checked_by`).
 3. The existing record has rights `owned`, `generated-owned` or `licensed`, and approval `approved`.
-4. The file on disk still has the hash consent was given for. An edited copy is a new file and starts at `unknown`.
+4. The file on disk still has the hash consent was given for. For `usable`, an edited copy is another file and needs its own record and consent.
 
 Import never sets consent or `checked_by`. A later import that changes people, plates or address removes the earlier check, and it cannot turn the changed value into `no`. Consent history is append-only and the latest entry decides.
 
-The older publish gates (upload plans, Cloudinary manifest, publication records, placement) also refuse client footage without consent. Website uploads and Cloudinary count as the channel `website`.
+The older publish gates (upload plans, Cloudinary manifest, publication records, placement) also refuse client footage without consent. Website uploads and Cloudinary count as the channel `website`, IPFS as `nft`. A resized copy recorded in `asset_derivative` follows its original, and an overwritten path follows what is there after the next scan.
+
+Known gap: a crop or export made outside VIS has a new hash and no recorded source. The older gates see it as an unrelated file, so a person who sets it to owned and approved opens it. Take files for a channel from `vis footage usable`, and describe exports before approving them.
 
 These rules guard against mistakes by agents and people. They do not stop someone who can write to the database file or run their own code on the machine.
 

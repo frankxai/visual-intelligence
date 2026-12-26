@@ -6,7 +6,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
-import { assetPublishGate, exportCloudinaryManifest, getAsset, indexProject, openVisDatabase, planStorageUpload, recordPublication } from '../core/vis-core.mjs'
+import { assetPublishGate, executeStorageUpload, exportCloudinaryManifest, getAsset, indexProject, openVisDatabase, planAssetDerivatives, planStorageUpload, recordPublication } from '../core/vis-core.mjs'
 import { loadFootage, recordCheck, recordConsent } from '../core/vis-footage-consent.mjs'
 import { EXAMPLE_VOCABULARY, buildFootageTemplate, findFootage, importFootage, loadVocabulary, usableFootage } from '../core/vis-footage.mjs'
 
@@ -220,5 +220,53 @@ test('find: negation, empty and odd questions', t => {
 })
 
 test('the new files parse', () => {
-  for (const file of ['core/vis-footage.mjs', 'core/vis-footage-consent.mjs', 'bin/vis-footage-commands.mjs']) assert.equal(spawnSync(process.execPath, ['--check', path.join(REPO, file)]).status, 0)
+  for (const file of ['core/vis-file-hash.mjs', 'core/vis-footage.mjs', 'core/vis-footage-consent.mjs', 'bin/vis-footage-commands.mjs']) assert.equal(spawnSync(process.execPath, ['--check', path.join(REPO, file)]).status, 0)
+})
+
+test('found by the hostile tester: plans, swapped files, resized copies, free text, live records', async t => {
+  const { root, db, folder, shas: [sha, own], load } = project(t, ['client.jpg', 'hero.jpg', 'small.jpg'])
+  approve(db); load([record(sha)])
+  const id = Object.fromEntries(db.prepare('SELECT title, primary_path, asset_id FROM asset').all().map(row => [path.basename(row.primary_path), row.asset_id]))
+  const gate = (name, options) => assetPublishGate(getAsset(db, id[name]), options).allowed
+  // Derivative plans select their own row.
+  const plan = () => planAssetDerivatives(db, { assets: [id['client.jpg']], preset: 'website' }).items[0].publish_gate.allowed
+  assert.equal(plan(), false)
+  // A resized copy follows its original.
+  assert.equal(gate('small.jpg', { channel: 'website' }), true)
+  db.prepare("INSERT INTO asset_derivative VALUES ('d1', ?, ?, '{}', '2026-01-01')").run(id['client.jpg'], id['small.jpg'])
+  assert.equal(gate('small.jpg', { channel: 'website' }), false)
+  // Free text does not name a channel.
+  grant(db, sha, ['website'])
+  assert.equal(gate('client.jpg', { intendedUse: 'instagram reel, link to website' }), false)
+  assert.equal(gate('client.jpg', { intendedUse: 'website' }), true)
+  assert.equal(gate('small.jpg', { channel: 'website' }), true)
+  assert.equal(JSON.stringify(planStorageUpload(db, { target: 'ipfs' })).includes(id['client.jpg']), false)
+  // Search says no when rights are blocked, even with consent.
+  const found = () => findFootage(db, 'Carport', { vocabulary }).results[0]
+  assert.deepEqual(found().cleared_channels, ['website'])
+  db.prepare("UPDATE asset SET rights_status = 'blocked' WHERE asset_id = ?").run(id['client.jpg'])
+  assert.deepEqual(found().cleared_channels, [])
+  approve(db)
+  recordConsent(db, { sha256: sha, status: 'withdrawn', decidedBy: 'Erika Muster' })
+  // Only a plan can be recorded without consent.
+  for (const status of ['live', 'posted', 'Published', 'published']) assert.equal(recordPublication(db, { assetId: id['client.jpg'], platform: 'instagram', status, execute: true }).refused, true, status)
+  // Client bytes copied over our own approved file: refused at upload before a rescan, and in every plan after it.
+  const file = path.join(folder, 'hero.jpg')
+  fs.copyFileSync(path.join(folder, 'client.jpg'), file)
+  const realFetch = globalThis.fetch, realGate = process.env.VIS_ENABLE_PUBLISH
+  let sent = 0
+  globalThis.fetch = async () => { sent++; return { ok: true, json: async () => ({ url: 'https://example.invalid/x' }) } }
+  process.env.VIS_ENABLE_PUBLISH = '1'
+  try {
+    const result = await executeStorageUpload(db, { target: 'vercel-blob', plan: { items: [{ asset_id: id['hero.jpg'], source_path: file, pathname: 'hero.jpg' }] } }, { token: 'test' })
+    assert.match(result.refused[0].reason, /without consent/)
+    assert.equal(sent, 0)
+  } finally {
+    globalThis.fetch = realFetch
+    if (realGate === undefined) delete process.env.VIS_ENABLE_PUBLISH; else process.env.VIS_ENABLE_PUBLISH = realGate
+  }
+  assert.equal(gate('hero.jpg', { channel: 'website' }), true)
+  indexProject({ root })
+  assert.equal(gate('hero.jpg', { channel: 'website' }), false)
+  assert.ok(own)
 })

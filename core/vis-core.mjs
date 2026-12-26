@@ -2031,8 +2031,9 @@ export function assetPublishGate(asset = {}, options = {}) {
   if (approvalStatus === 'rejected') blockers.push('approval status is rejected')
   else if (approvalStatus !== 'approved') blockers.push(`approval status must be approved before public use: ${approvalStatus}`)
 
-  // Client footage also needs consent for the channel it leaves on. Cloudinary serves the website.
-  const channel = options.channel || (/website|cloudinary/.test(use) ? 'website' : null)
+  // Client footage also needs consent for the channel it leaves on. Free text never names a channel:
+  // only these exact uses count as the website. Cloudinary serves the website.
+  const channel = options.channel || (['website', 'website publication', 'cloudinary production delivery'].includes(use.trim()) ? 'website' : null)
   const consentBlocker = footageBlocker(asset, channel)
   if (consentBlocker) blockers.push(consentBlocker)
 
@@ -2111,6 +2112,10 @@ export function scoreAsset(dbOrRoot, assetRef) {
     if (!asset.evals.length) {
       score -= 8
       flags.push('no visual quality eval recorded')
+    }
+    if (Array.isArray(asset.footage_channels) && !asset.footage_channels.length) {
+      score -= 60
+      flags.push('client footage without usable consent')
     }
     score = Math.max(0, Math.min(100, score))
     return {
@@ -3481,7 +3486,7 @@ WHERE a.asset_id = ?
 ORDER BY l.is_primary DESC, l.seen_at DESC
 LIMIT 1
 `).get(assetId)
-  return row ? normalizeAssetRow(row) : null
+  return row ? attachFootageChannels(db, [normalizeAssetRow(row)])[0] : null
 }
 
 function buildRenamePlanItem(asset, context) {
@@ -3865,7 +3870,9 @@ export function recordPublication(dbOrRoot, args = {}) {
           : 'Publication can be recorded for traceability, but public use remains blocked until the gate is resolved.',
       }
     }
-    if (String(payload.status) === 'published' && !publishGate.allowed) {
+    // Client footage without consent may only be planned: "live" or "posted" says it is already out.
+    const unconsented = String(payload.status) !== 'planned' && footageBlocker(asset, payload.platform)
+    if ((String(payload.status) === 'published' || unconsented) && !publishGate.allowed) {
       return {
         dryRun: true,
         refused: true,
@@ -4172,7 +4179,7 @@ WHERE a.asset_id = ?
 ORDER BY l.is_primary DESC, l.seen_at DESC
 LIMIT 1
 `).get(assetId)
-  return row ? normalizeAssetRow(row) : null
+  return row ? attachFootageChannels(db, [normalizeAssetRow(row)])[0] : null
 }
 
 function buildDerivativePlanItem(asset, context) {

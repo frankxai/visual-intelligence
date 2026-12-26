@@ -2,7 +2,8 @@ import fs from 'fs'
 import path from 'path'
 import crypto from 'crypto'
 import { searchAssets } from './vis-core.mjs'
-import { attachFootageChannels, footageBlocker } from './vis-footage-consent.mjs'
+import { attachFootageChannels, footageBlocker, footageFileBlocker } from './vis-footage-consent.mjs'
+import { hashFile } from './vis-file-hash.mjs'
 import { planVercelBlobUpload, executeVercelBlobUpload } from './adapters/vercel-blob-adapter.mjs'
 import { planCloudflareR2Upload } from './adapters/cloudflare-r2-adapter.mjs'
 import { planIpfsNftBundle } from './adapters/ipfs-nft-adapter.mjs'
@@ -81,9 +82,10 @@ export function queryAssetsForStorage(db, options = {}) {
     params.push(Number(options.limit))
   }
 
-  // Uploads serve the website, so client footage needs consent for that channel.
+  // Uploads serve the website, IPFS serves NFTs. Client footage needs consent for that channel.
+  const channel = ['ipfs', 'ipfs-nft'].includes(options.target) ? 'nft' : 'website'
   const rows = attachFootageChannels(db, db.prepare(query).all(...params))
-    .filter(row => options.includeUnreviewed === true || !footageBlocker(row, 'website'))
+    .filter(row => options.includeUnreviewed === true || !footageBlocker(row, channel))
   return rows.map(row => {
     let tags = []
     try { tags = JSON.parse(row.tags_json || '[]') } catch (_) {}
@@ -189,10 +191,15 @@ export async function executeStorageUpload(db, plan, options = {}) {
   const manifest = plan.plan || plan
   const refused = []
   const items = (manifest.items || []).filter(item => {
-    const row = db.prepare('SELECT source_hash, rights_status, approval_status FROM asset WHERE asset_id = ?').get(item.asset_id)
+    const row = db.prepare('SELECT asset_id, source_hash, rights_status, approval_status FROM asset WHERE asset_id = ?').get(item.asset_id)
     if (row) attachFootageChannels(db, [row])
-    if (row && isPublishable(row)) return true
-    refused.push({ asset_id: item.asset_id, rights_status: row?.rights_status || 'missing', approval_status: row?.approval_status || 'missing' })
+    let reason = null
+    if (row && isPublishable(row)) {
+      // A missing file fails later, in the adapter, with its own message.
+      if (fs.existsSync(item.source_path)) reason = footageFileBlocker(db, row, hashFile(item.source_path), 'website')
+      if (!reason) return true
+    }
+    refused.push({ ...(reason ? { reason } : {}), asset_id: item.asset_id, rights_status: row?.rights_status || 'missing', approval_status: row?.approval_status || 'missing' })
     return false
   })
   const result = items.length

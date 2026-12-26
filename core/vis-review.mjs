@@ -1,6 +1,7 @@
 import { manifestBytes } from './vis-intake-contract.mjs'
 /** Local review receipts extend an existing, single-customer VIS database. */
 import { createPublicKey, createHash, randomUUID, verify } from 'node:crypto'
+import { attachFootageChannels, footageBlocker } from './vis-footage-consent.mjs'
 import { recordProvenance, recordPublication } from './vis-core.mjs'
 
 export const REVIEW_ACTIONS = [
@@ -283,6 +284,9 @@ function commitDecision(db, policy, envelope, target, now) {
         )
       )
         throw Error('Destination adapter unconfigured')
+      const [footage] = attachFootageChannels(db, [db.prepare('SELECT asset_id, source_hash FROM asset WHERE asset_id = ?').get(d.asset)])
+      const blocker = footageBlocker(footage, channel.platform)
+      if (blocker) throw Error(`Client footage: ${blocker}`)
       recordPublication(db, {
         assetId: d.asset,
         versionId: d.version,

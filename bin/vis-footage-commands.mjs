@@ -4,7 +4,8 @@ import path from 'node:path'
 import readline from 'node:readline/promises'
 import { loadConfig, openVisDatabase } from '../core/vis-core.mjs'
 import { loadFootage, normalizeChannel, recordCheck, recordConsent } from '../core/vis-footage-consent.mjs'
-import { buildFootageTemplate, findFootage, hashFile, importFootage, loadVocabulary, usableFootage } from '../core/vis-footage.mjs'
+import { buildFootageTemplate, findFootage, importFootage, loadVocabulary, usableFootage } from '../core/vis-footage.mjs'
+import { hashFile } from '../core/vis-file-hash.mjs'
 
 const HELP = `vis footage <command>
   template <folder> [--output file]   Empty records for photos and videos that have no description yet
@@ -83,12 +84,13 @@ export async function runFootage(args, projectRoot) {
       return
     }
     if (command === 'find') {
+      if ((flags['--channel'] || []).length > 1) throw new Error('Name one channel with --channel')
       const channel = flags['--channel'] ? normalizeChannel(one('--channel')) : null
       const result = findFootage(db, rest.join(' '), { vocabulary: loadVocabulary(root, config, one('--vocabulary')), limit: one('--limit') || 5, channel })
       if (flags['--json']) return json(result)
       if (!result.results.length) console.log('Nothing found.')
       for (const item of result.results) {
-        console.log(`${item.path || item.file || item.sha256}\n  ${item.description}\n  ${item.cleared_channels.length ? `consent for: ${item.cleared_channels.join(', ')}` : `not usable: ${item.not_cleared_because}`}`)
+        console.log(`${item.path || item.file || item.sha256}\n  ${item.description}\n  ${item.cleared_channels.length ? `may be used on: ${item.cleared_channels.join(', ')}` : `not usable: ${item.not_cleared_because}`}`)
       }
       return
     }
