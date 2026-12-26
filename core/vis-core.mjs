@@ -3,6 +3,7 @@ import path from 'path'
 import crypto from 'crypto'
 import { pathToFileURL } from 'url'
 import { DatabaseSync } from 'node:sqlite'
+import { attachFootageChannels, createFootageSchema, footageBlocker } from './vis-footage-consent.mjs'
 
 export const VIS_VERSION = '0.2.0'
 
@@ -199,6 +200,7 @@ export function openVisDatabaseFile(indexPath) {
 }
 
 export function createSchema(db) {
+  createFootageSchema(db)
   db.exec(`
 CREATE TABLE IF NOT EXISTS metadata (
   key TEXT PRIMARY KEY,
@@ -1470,7 +1472,7 @@ WHERE l.location_id IS NOT NULL OR NOT EXISTS (SELECT 1 FROM asset_location lx W
 GROUP BY a.asset_id
 ORDER BY a.last_seen_at DESC, a.primary_path ASC
 LIMIT ?`
-  return db.prepare(sql).all(limit).map(normalizeAssetRow)
+  return attachFootageChannels(db, db.prepare(sql).all(limit).map(normalizeAssetRow))
 }
 
 export function searchAssets(dbOrRoot, options = {}) {
@@ -1511,6 +1513,7 @@ export function getAsset(dbOrRoot, assetRef, options = {}) {
     if (!assetId) return null
     const asset = normalizeAssetRow(db.prepare('SELECT * FROM asset WHERE asset_id = ?').get(assetId))
     if (!asset) return null
+    attachFootageChannels(db, [asset])
     if (options.compact) return asset
     return {
       ...asset,
@@ -2028,6 +2031,12 @@ export function assetPublishGate(asset = {}, options = {}) {
   if (approvalStatus === 'rejected') blockers.push('approval status is rejected')
   else if (approvalStatus !== 'approved') blockers.push(`approval status must be approved before public use: ${approvalStatus}`)
 
+  // Client footage also needs consent for the channel it leaves on. Free text never names a channel:
+  // only these exact uses count as the website. Cloudinary serves the website.
+  const channel = options.channel || (['website', 'website publication', 'cloudinary production delivery'].includes(use.trim()) ? 'website' : null)
+  const consentBlocker = footageBlocker(asset, channel)
+  if (consentBlocker) blockers.push(consentBlocker)
+
   if (use.includes('website') && mediaType === 'image') {
     if (byteSize > 4 * 1024 * 1024) warnings.push('large master file; create an optimized derivative before website use')
     if (!asset.width && !asset.versions?.[0]?.width) warnings.push('image dimensions missing; verify crop and responsive fit')
@@ -2103,6 +2112,10 @@ export function scoreAsset(dbOrRoot, assetRef) {
     if (!asset.evals.length) {
       score -= 8
       flags.push('no visual quality eval recorded')
+    }
+    if (Array.isArray(asset.footage_channels) && !asset.footage_channels.length) {
+      score -= 60
+      flags.push('client footage without usable consent')
     }
     score = Math.max(0, Math.min(100, score))
     return {
@@ -3473,7 +3486,7 @@ WHERE a.asset_id = ?
 ORDER BY l.is_primary DESC, l.seen_at DESC
 LIMIT 1
 `).get(assetId)
-  return row ? normalizeAssetRow(row) : null
+  return row ? attachFootageChannels(db, [normalizeAssetRow(row)])[0] : null
 }
 
 function buildRenamePlanItem(asset, context) {
@@ -3827,7 +3840,7 @@ export function recordPublication(dbOrRoot, args = {}) {
     const assetId = resolveAssetId(db, args.assetId || args.asset_id || args.asset || args.path || args.uri)
     if (!assetId) throw new Error('Asset not found for publication record')
     const asset = getAsset(db, assetId, { compact: true })
-    const publishGate = assetPublishGate(asset, { intendedUse: `${args.platform || 'unknown'} publication record` })
+    const publishGate = assetPublishGate(asset, { intendedUse: `${args.platform || 'unknown'} publication record`, channel: args.platform || 'unknown' })
     if (args.status === 'published' && db.prepare("SELECT 1 FROM sqlite_master WHERE name='review_workspace' AND type='table'").get()) {
       return {dryRun:true,refused:true,note:'A bound review workspace requires a signed provider receipt.'}
     }
@@ -3857,7 +3870,9 @@ export function recordPublication(dbOrRoot, args = {}) {
           : 'Publication can be recorded for traceability, but public use remains blocked until the gate is resolved.',
       }
     }
-    if (String(payload.status) === 'published' && !publishGate.allowed) {
+    // Client footage without consent may only be planned: "live" or "posted" says it is already out.
+    const unconsented = String(payload.status) !== 'planned' && footageBlocker(asset, payload.platform)
+    if ((String(payload.status) === 'published' || unconsented) && !publishGate.allowed) {
       return {
         dryRun: true,
         refused: true,
@@ -3897,11 +3912,15 @@ VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   }
 }
 
+/** The one channel a preset serves, or null when it serves several, such as social. */
+export const derivativePresetChannel = id => DERIVATIVE_PRESETS[id]?.channel || null
+
 const DERIVATIVE_PRESETS = {
   website: {
     aliases: ['web', 'site', 'route'],
     label: 'Website Derivatives',
     intendedUse: 'website derivative and owned route use',
+    channel: 'website',
     description: 'Responsive website-ready image/video/audio variants for owned routes and Codex implementation packets.',
     variants: {
       image: [
@@ -3965,6 +3984,7 @@ const DERIVATIVE_PRESETS = {
     aliases: ['web3', 'ipfs', 'mint'],
     label: 'NFT/Web3 Readiness',
     intendedUse: 'NFT metadata and mint readiness derivative use',
+    channel: 'nft',
     description: 'Image and metadata variants for human-approved NFT/IPFS/R2 collection preparation.',
     variants: {
       image: [
@@ -3978,6 +3998,7 @@ const DERIVATIVE_PRESETS = {
     aliases: ['dam', 'cdn', 'delivery'],
     label: 'Cloudinary Delivery',
     intendedUse: 'Cloudinary production delivery derivative use',
+    channel: 'website',
     description: 'Production DAM/CDN delivery variants while preserving Cloudinary as an adapter, not the VIS source of truth.',
     variants: {
       image: [
@@ -4028,6 +4049,8 @@ export function planAssetDerivatives(dbOrRoot, assetRefs = [], args = {}) {
       planId,
       outputRoot,
       intendedUse,
+      // A use the caller wrote replaces the preset's, so its channel no longer applies.
+      channel: intendedUse === preset.intendedUse ? preset.channel : null,
     }))
     const allVariants = items.flatMap(item => item.variants)
     const plannedVariants = allVariants.filter(variant => variant.status === 'planned')
@@ -4164,11 +4187,11 @@ WHERE a.asset_id = ?
 ORDER BY l.is_primary DESC, l.seen_at DESC
 LIMIT 1
 `).get(assetId)
-  return row ? normalizeAssetRow(row) : null
+  return row ? attachFootageChannels(db, [normalizeAssetRow(row)])[0] : null
 }
 
 function buildDerivativePlanItem(asset, context) {
-  const publishGate = assetPublishGate(asset, { intendedUse: context.intendedUse })
+  const publishGate = assetPublishGate(asset, { intendedUse: context.intendedUse, channel: context.channel })
   const variants = derivativeVariantsForAsset(asset, context.preset).map(variant => buildDerivativeVariant(asset, variant, publishGate, context))
   const itemBlockers = []
   if (!asset.absolute_path) itemBlockers.push('missing-local-path')
@@ -4341,7 +4364,7 @@ export function exportNftMetadataReport(dbOrRoot, options = {}) {
       maxResults: options.limit || 200,
     })
     const items = assets.map((asset, index) => {
-      const publishGate = assetPublishGate(asset, { intendedUse: 'NFT metadata and mint readiness' })
+      const publishGate = assetPublishGate(asset, { intendedUse: 'NFT metadata and mint readiness', channel: 'nft' })
       return {
         name: asset.title || `Asset ${index + 1}`,
         description: `VIS-curated asset ${asset.asset_id}`,

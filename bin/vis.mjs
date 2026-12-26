@@ -1483,6 +1483,11 @@ ${result.note}`)
   serve [--port 4323]                Operator screen on 127.0.0.1 (thumbs and previews only)`)
 }
 
+async function cmdFootage() {
+  const { runFootage } = await import('./vis-footage-commands.mjs')
+  try { await runFootage(flags, projectRoot) } catch (error) { console.error(error.message); process.exitCode = 1 }
+}
+
 function cmdPlacementFrames() {
   const frames = listPlacementFrames()
   if (hasFlag('--json')) {
@@ -1532,6 +1537,7 @@ function cmdPlacementCompare() {
 
 const commands = {
   library: cmdLibrary,
+  footage: cmdFootage,
   init: cmdInit,
   audit: cmdReport,
   scan: cmdScan,
@@ -1682,6 +1688,7 @@ Commands:
   vis storage-stats                Print multi-cloud sync status and breakdown
   vis optimize                     Dry-run oversized asset report
   vis library <command>            Watched library: ingest, watch, list, propose, decide, serve
+  vis footage <command>            Client footage: template, import, find, usable, consent, check
   vis doctor                       Check local install, graph, dashboard, MCP info
   vis mcp-info                     Print MCP install info
 

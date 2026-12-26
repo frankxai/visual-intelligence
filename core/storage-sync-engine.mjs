@@ -2,17 +2,19 @@ import fs from 'fs'
 import path from 'path'
 import crypto from 'crypto'
 import { searchAssets } from './vis-core.mjs'
+import { attachFootageChannels, footageBlocker, footageFileBlocker, loadFootage } from './vis-footage-consent.mjs'
+import { hashFile } from './vis-file-hash.mjs'
 import { planVercelBlobUpload, executeVercelBlobUpload } from './adapters/vercel-blob-adapter.mjs'
 import { planCloudflareR2Upload } from './adapters/cloudflare-r2-adapter.mjs'
 import { planIpfsNftBundle } from './adapters/ipfs-nft-adapter.mjs'
 import { buildArtifactsCurationPacket, buildArtifactsGitPushPlan } from './adapters/cloudflare-artifacts-adapter.mjs'
-import { routeAssetDestination, routeAndPlanBatch } from './adapters/upload-router.mjs'
+import { clearedDestinations, routeAssetDestination, routeAndPlanBatch } from './adapters/upload-router.mjs'
 
 // Only these rights may leave the machine, and only with approval_status = approved.
 export const PUBLISHABLE_RIGHTS = ['owned', 'generated-owned', 'licensed']
 
 export function isPublishable(asset = {}) {
-  return PUBLISHABLE_RIGHTS.includes(asset.rights_status) && asset.approval_status === 'approved'
+  return PUBLISHABLE_RIGHTS.includes(asset.rights_status) && asset.approval_status === 'approved' && !footageBlocker(asset, 'website')
 }
 
 export function queryAssetsForStorage(db, options = {}) {
@@ -75,13 +77,14 @@ export function queryAssetsForStorage(db, options = {}) {
   }
 
   query += ' ORDER BY a.first_seen_at DESC'
-  if (options.limit) {
-    query += ' LIMIT ?'
-    params.push(Number(options.limit))
-  }
 
-  const rows = db.prepare(query).all(...params)
-  return rows.map(row => {
+  // Uploads serve the website, IPFS serves NFTs. Client footage needs consent for that channel.
+  const channel = ['ipfs', 'ipfs-nft'].includes(options.target) ? 'nft' : 'website'
+  // The limit comes last, so blocked footage does not use up the places of other assets.
+  const limit = Number(options.limit) > 0 ? Number(options.limit) : Infinity
+  const rows = attachFootageChannels(db, db.prepare(query).all(...params))
+    .filter(row => options.includeUnreviewed === true || options.target === 'auto' || !footageBlocker(row, channel))
+  const assets = rows.map(row => {
     let tags = []
     try { tags = JSON.parse(row.tags_json || '[]') } catch (_) {}
     let customTags = []
@@ -102,6 +105,7 @@ export function queryAssetsForStorage(db, options = {}) {
       tags: Array.from(new Set([...tags, ...customTags])),
       rights_status: row.rights_status,
       approval_status: row.approval_status,
+      ...(row.footage_channels ? { footage_channels: row.footage_channels } : {}),
       byte_size: row.byte_size,
       sizeKB: row.byte_size ? Math.round(row.byte_size / 1024) : 0,
       width: row.width,
@@ -111,11 +115,16 @@ export function queryAssetsForStorage(db, options = {}) {
       color_palette: metadata.palette || null,
     }
   })
+  // Automatic routing decides the destination per asset, so consent is checked per destination.
+  const kept = options.target === 'auto' && options.includeUnreviewed !== true
+    ? assets.filter(asset => !asset.footage_channels || clearedDestinations(asset).length)
+    : assets
+  return kept.slice(0, limit)
 }
 
 export function planStorageUpload(db, options = {}) {
-  const assets = queryAssetsForStorage(db, options)
   const target = options.target || 'auto'
+  const assets = queryAssetsForStorage(db, { ...options, target })
 
   if (target === 'vercel-blob') {
     return {
@@ -184,10 +193,20 @@ export async function executeStorageUpload(db, plan, options = {}) {
   // Re-check every item against the live record, not the plan that was built earlier.
   const manifest = plan.plan || plan
   const refused = []
+  const footage = loadFootage(db)
+  const select = db.prepare('SELECT asset_id, source_hash, rights_status, approval_status FROM asset WHERE asset_id = ?')
   const items = (manifest.items || []).filter(item => {
-    const row = db.prepare('SELECT rights_status, approval_status FROM asset WHERE asset_id = ?').get(item.asset_id)
-    if (row && isPublishable(row)) return true
-    refused.push({ asset_id: item.asset_id, rights_status: row?.rights_status || 'missing', approval_status: row?.approval_status || 'missing' })
+    const row = select.get(item.asset_id)
+    if (row) attachFootageChannels(db, [row], { footage })
+    let reason = null
+    if (row && isPublishable(row)) {
+      // A missing file fails later, in the adapter, with its own message.
+      if (fs.existsSync(item.source_path)) {
+        try { reason = footageFileBlocker(footage, row, hashFile(item.source_path), 'website') } catch (error) { reason = `the file could not be read: ${error.message}` }
+      }
+      if (!reason) return true
+    }
+    refused.push({ ...(reason ? { reason } : {}), asset_id: item.asset_id, rights_status: row?.rights_status || 'missing', approval_status: row?.approval_status || 'missing' })
     return false
   })
   const result = items.length
