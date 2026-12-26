@@ -759,6 +759,19 @@ async function toolLibraryFindPlacements(args = {}) {
   }))
 }
 
+/** Opens the index read-only, so this tool cannot write a description, a check or consent. */
+async function toolFootageFind(args = {}) {
+  const { existsSync } = await import('node:fs')
+  const { findFootage, loadVocabulary } = await import('../core/vis-footage.mjs')
+  const { getIndexPath, openVisDatabaseReadOnly } = await import('../core/vis-core.mjs')
+  const indexPath = getIndexPath(ROOT, CONFIG)
+  if (!existsSync(indexPath)) throw new Error('No VIS index yet. Run vis scan.')
+  const db = openVisDatabaseReadOnly(indexPath)
+  try {
+    return redactOutsideAllowlist(findFootage(db, args.query, { vocabulary: loadVocabulary(ROOT, CONFIG), limit: args.limit, channel: args.channel || null }))
+  } finally { db.close() }
+}
+
 function toolLibraryListProposals(args = {}) {
   return withLibraryDb(db => ({ proposals: listProposals(db, { status: args.status || 'open', limit: args.limit || 100 }), stats: proposalStats(db) }))
 }
@@ -846,6 +859,7 @@ const TOOL_CATEGORY_MAP = {
   library_search: 'search',
   library_get_asset: 'search',
   library_find_placements: 'search',
+  footage_find: 'search',
   list_smart_collections: 'search',
   evaluate_smart_collection: 'search',
   list_saved_searches: 'search',
@@ -897,7 +911,7 @@ const TOOL_CATEGORY_MAP = {
 
 const READ_ONLY_TOOL_NAMES = new Set([
   'dam_capabilities', 'dam_discover_tools', 'dam_describe_tool',
-  'visual.identity.resolve', 'visual.character.resolve', 'library_search', 'library_get_asset', 'library_find_placements',
+  'visual.identity.resolve', 'visual.character.resolve', 'library_search', 'library_get_asset', 'library_find_placements', 'footage_find',
   'library_list_proposals', 'list_placement_frames', 'compare_asset_placements',
   'search_assets', 'get_asset', 'trace_asset', 'map_usage', 'find_duplicates', 'find_orphans',
   'find_similar_assets', 'score_asset', 'score_collection', 'create_curation_packet',
@@ -1288,6 +1302,7 @@ const TOOL_HANDLERS = {
   library_get_asset: toolLibraryGetAsset,
   library_list_proposals: toolLibraryListProposals,
   library_find_placements: toolLibraryFindPlacements,
+  footage_find: toolFootageFind,
   library_ingest: toolLibraryIngest,
   library_propose: toolLibraryPropose,
   library_decide_proposal: toolLibraryDecideProposal,
@@ -1376,6 +1391,11 @@ const TOOLS = [
     asset_id: stringProp('VIS asset_id'),
     uri: stringProp('visual://asset/{asset_id}'),
     path: stringProp('Local path'),
+  }),
+  tool('footage_find', 'Find client photos and videos by plain words in German or English, for example "finished carport, evening light, no people". Each result says which channels it is cleared for and why not. A result is not permission to use the file: pass channel to get only files usable there. Read-only; no tool can set consent.', {
+    query: stringProp('What the footage should show'),
+    channel: stringProp('Only files usable on this channel, for example instagram'),
+    limit: numberProp('Results, default 5, at most 100'),
   }),
   tool('library_find_placements', 'Where an asset is live (site, URL, repo path, commit), or what is live at a URL. Read from each site\'s deploy ref by `vis library observe`. Read-only.', {
     asset_id: stringProp('VIS asset_id'),

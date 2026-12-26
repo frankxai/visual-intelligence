@@ -196,6 +196,7 @@ Tools (65; generated from `mcp/vis-mcp-server.mjs`, enforced by `tests/vis-mcp-d
 - `library_search`
 - `library_get_asset`
 - `library_find_placements`
+- `footage_find`
 - `library_list_proposals`
 - `library_ingest`
 - `library_propose`

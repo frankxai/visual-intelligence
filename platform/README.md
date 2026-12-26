@@ -53,6 +53,7 @@ advertises a compact discovery surface, but every tool below stays callable.
 | `library_search` | Search the watched library (declared roots only) |
 | `library_get_asset` | One library asset: renditions, every file location, proposals, recent events, and the publish gate |
 | `library_find_placements` | Where an asset is live (site, URL, repo path, commit), or what is live at a URL |
+| `footage_find` | Find client photos and videos by plain words in German or English, with the consent state of each. Cannot set consent |
 | `library_list_proposals` | Open (or all) proposals plus accept/dismiss history per rule |
 | `library_ingest` | Plan, or with execute:true and VIS_ENABLE_WRITES=1, file new files under the declared library roots: hash, thumb, preview, ThumbHash, rights unknown |
 | `library_propose` | Propose rank, set, tags, or rights for an asset |
