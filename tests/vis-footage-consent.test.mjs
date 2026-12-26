@@ -6,7 +6,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
-import { assetPublishGate, executeStorageUpload, exportCloudinaryManifest, getAsset, indexProject, openVisDatabase, planAssetDerivatives, planStorageUpload, recordPublication } from '../core/vis-core.mjs'
+import { assetPublishGate, executeStorageUpload, exportCloudinaryManifest, exportNftMetadataReport, getAsset, indexProject, openVisDatabase, planAssetDerivatives, planStorageUpload, recordPublication } from '../core/vis-core.mjs'
 import { loadFootage, recordCheck, recordConsent } from '../core/vis-footage-consent.mjs'
 import { EXAMPLE_VOCABULARY, buildFootageTemplate, findFootage, importFootage, loadVocabulary, usableFootage } from '../core/vis-footage.mjs'
 
@@ -321,4 +321,44 @@ test('automatic routing checks consent per destination, and one unreadable file 
     globalThis.fetch = realFetch
     if (realGate === undefined) delete process.env.VIS_ENABLE_PUBLISH; else process.env.VIS_ENABLE_PUBLISH = realGate
   }
+})
+
+test('a description that says something is absent does not count as showing it', t => {
+  const { db, shas: [a, b, c], load } = project(t, ['a.jpg', 'b.jpg', 'c.jpg'])
+  load([record(a, { description: 'Carport without a crane.' }), record(b, { description: 'Carport with a crane.' }), record(c, { description: 'Carport ohne Gerüst, mit Kran.' })])
+  const find = text => findFootage(db, text, { vocabulary }).results.map(item => item.sha256)
+  assert.deepEqual(find('carport without crane'), [a])
+  assert.deepEqual(find('Carport ohne Kran'), [a])
+  assert.deepEqual(find('Carport mit Kran').slice(0, 2).sort(), [b, c].sort())
+  assert.ok(find('Carport ohne Gerüst').includes(c))
+})
+
+test('a channel search reads only the files it shows, and skips changed ones', t => {
+  const { db, folder, shas, load } = project(t, ['a.jpg', 'b.jpg', 'c.jpg', 'd.jpg'])
+  approve(db)
+  load([record(shas[0]), record(shas[1]), record(shas[2], { work_type: 'fence', description: 'Zaun.', shows: ['Zaun'] }), record(shas[3])])
+  for (const i of [0, 1, 2]) grant(db, shas[i])
+  grant(db, shas[3], ['website'])
+  const opened = [], realOpen = fs.openSync
+  t.mock.method(fs, 'openSync', (file, ...rest) => { opened.push(path.basename(String(file))); return realOpen(file, ...rest) })
+  const search = () => { opened.length = 0; return findFootage(db, 'Carport', { vocabulary, limit: 1, channel: 'instagram' }).results.map(item => item.sha256) }
+  const [first] = search()
+  assert.equal(opened.length, 1)
+  opened.length = 0
+  usableFootage(db, 'website')
+  assert.deepEqual(opened, ['d.jpg'])
+  // The best match was changed on disk, so the next one takes its place.
+  fs.writeFileSync(path.join(folder, first === shas[0] ? 'a.jpg' : 'b.jpg'), 'changed')
+  assert.deepEqual(search(), [first === shas[0] ? shas[1] : shas[0]])
+})
+
+test('the NFT report opens with consent for nft and only then', t => {
+  const { db, shas: [sha], load } = project(t, ['a.jpg'])
+  approve(db); load([record(sha)])
+  const ready = () => exportNftMetadataReport(db, { query: 'a.jpg' }).guard.mint_ready
+  assert.equal(ready(), 0)
+  grant(db, sha, ['website'])
+  assert.equal(ready(), 0)
+  grant(db, sha, ['nft'])
+  assert.equal(ready(), 1)
 })

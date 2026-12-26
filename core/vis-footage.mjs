@@ -298,27 +298,35 @@ function readConcepts(text, lexicon, { forgiving = false } = {}) {
   return { tokens, found }
 }
 
-/** A question becomes wanted concepts, unwanted concepts and leftover words. */
-export function parseQuestion(text, lexicon) {
-  const wanted = new Map(), unwanted = new Set(), leftover = []
+/** Reads concepts and whether the text says they are absent. Used for questions and descriptions. */
+function readStatements(text, lexicon, options) {
+  const statements = [], leftover = []
   /** "no people and evening light" still wants evening light: "and" only carries a "no" to things. */
   const carries = id => /^(people|plates|address):/.test(id) || (id.startsWith('term:') && !lexicon.entries.get(id)?.group)
-  // A comma starts a new requirement, so a "no" never reaches past it.
+  // A comma or full stop starts a new statement, so a "no" never reaches past it.
   for (const clause of String(text).split(/[,;.!?\n]+/)) {
     let reach = 0, joined = false, afterNo = false
-    for (const item of readConcepts(clause, lexicon, { forgiving: true }).found) {
+    for (const item of readConcepts(clause, lexicon, options).found) {
       if (!item.ids.length && NEGATIONS.has(item.token)) { reach = 2; joined = false; continue }
       if (afterNo && JOINERS.has(item.token)) { reach = 2; joined = item.token === 'und' || item.token === 'and'; continue }
       if (item.ids.length) {
-        const no = reach > 0 && (!joined || item.ids.every(carries))
-        for (const id of item.ids) no ? unwanted.add(id) : wanted.set(id, Math.max(item.sure, wanted.get(id) || 0))
-        reach = 0; joined = false; afterNo = no
+        const absent = reach > 0 && (!joined || item.ids.every(carries))
+        for (const id of item.ids) statements.push({ id, sure: item.sure, absent })
+        reach = 0; joined = false; afterNo = absent
         continue
       }
       if (reach) { reach--; continue }
       if (!STOPWORDS.has(item.token) && item.word.length > 1) leftover.push(item.word)
     }
   }
+  return { statements, leftover }
+}
+
+/** A question becomes wanted concepts, unwanted concepts and leftover words. */
+export function parseQuestion(text, lexicon) {
+  const wanted = new Map(), unwanted = new Set()
+  const { statements, leftover } = readStatements(text, lexicon, { forgiving: true })
+  for (const { id, sure, absent } of statements) absent ? unwanted.add(id) : wanted.set(id, Math.max(sure, wanted.get(id) || 0))
   if (unwanted.has('people:yes')) { unwanted.delete('people:yes'); wanted.delete('people:yes'); wanted.set('people:no', 1) }
   for (const field of ['plates', 'address']) if (unwanted.delete(`${field}:yes`)) wanted.set(`${field}:no`, 1)
   return { wanted, unwanted, leftover: [...new Set(leftover)] }
@@ -331,7 +339,7 @@ const WEIGHT = { work: 3, term: 2, stage: 2, people: 1.5, plates: 1.5, address: 
 function indexRecord(entry, lexicon) {
   const { record } = entry
   const text = [record.description, ...(record.shows || [])].join(' . ')
-  const concepts = new Set(readConcepts(text, lexicon).found.flatMap(item => item.ids))
+  const concepts = new Set(readStatements(text, lexicon).statements.filter(item => !item.absent).map(item => item.id))
   const work = record.work_type && record.work_type !== 'unknown' ? `work:${record.work_type}` : null
   if (work) concepts.add(work)
   const groups = new Set([...concepts].map(id => lexicon.entries.get(id)?.group).filter(Boolean))
@@ -377,8 +385,9 @@ export function findFootage(db, question, { vocabulary, limit = 5, channel = nul
   const lexicon = buildLexicon(vocabulary)
   const { wanted, unwanted, leftover } = parseQuestion(text, lexicon)
   const understood = { wanted: [...wanted.keys()], unwanted: [...unwanted], other_words: leftover }
-  const allowed = channel ? new Set(usableFootage(db, channel).usable.map(item => item.sha256)) : null
-  const docs = [...loadFootage(db).values()].filter(entry => !allowed || allowed.has(entry.sha256)).map(entry => indexRecord(entry, lexicon))
+  const judge = footageJudge(db)
+  const only = channel ? normalizeChannel(channel) : null
+  const docs = [...loadFootage(db).values()].filter(entry => !only || judge.onRecord(entry).channels.includes(only)).map(entry => indexRecord(entry, lexicon))
   const rarity = new Map(leftover.map(word => [word, Math.log(1 + docs.length / (1 + docs.filter(doc => doc.words.has(word)).length)) / Math.log(1 + docs.length || 2)]))
   const hits = []
   for (const doc of docs) {
@@ -397,14 +406,15 @@ export function findFootage(db, question, { vocabulary, limit = 5, channel = nul
     if (score > 0) hits.push({ doc, score })
   }
   hits.sort((a, b) => b.score - a.score || a.doc.entry.sha256.localeCompare(b.doc.entry.sha256))
-  const judge = footageJudge(db)
-  return {
-    question: text, understood, total: hits.length,
-    results: hits.slice(0, size).map(({ doc, score }) => {
-      const { file, ...cleared } = judge(doc.entry)
-      return { score: Math.round(score * 100) / 100, ...present(doc.entry, file, cleared) }
-    }),
+  // Files are read last and only for results that are shown, because hashing large videos is slow.
+  const results = []
+  for (const { doc, score } of hits) {
+    if (results.length === size) break
+    const { file, ...cleared } = judge.withFile(doc.entry)
+    if (only && !cleared.channels.includes(only)) continue
+    results.push({ score: Math.round(score * 100) / 100, ...present(doc.entry, file, cleared) })
   }
+  return { question: text, understood, total: hits.length, results }
 }
 
 // Usable
@@ -418,19 +428,26 @@ function footageJudge(db) {
   const rows = attachFootageChannels(db, db.prepare('SELECT asset_id, source_hash, media_type, rights_status, approval_status FROM asset').all(), { ownHashOnly: true })
   for (const row of rows) (assets.get(row.source_hash) || assets.set(row.source_hash, []).get(row.source_hash)).push(row)
   const paths = livePaths(db)
-  return entry => {
-    const candidates = paths.get(entry.sha256) || []
-    const no = reason => ({ channels: [], reason, file: candidates[0] || null })
+  const no = reason => ({ channels: [], reason })
+  /** Everything except the file itself. Reads no media. */
+  const onRecord = entry => {
     if (!entry.cleared.channels.length) return no(entry.cleared.reason)
     const same = assets.get(entry.sha256)
     if (!same) return no('not in the catalog yet, so rights are unknown')
     const channels = entry.cleared.channels.filter(channel => same.every(row => row.footage_channels.includes(channel)))
     if (!channels.length) return no('the original it was made from has no consent')
     const refusal = same.map(row => assetPublishGate(row, { channel: channels[0] })).find(gate => !gate.allowed)
-    if (refusal) return no(refusal.blockers[0])
-    const file = candidates.find(candidate => { try { return hashFile(candidate) === entry.sha256 } catch { return false } })
-    return file ? { channels, reason: null, file } : no('file is missing or was changed since consent')
+    return refusal ? no(refusal.blockers[0]) : { channels, reason: null }
   }
+  /** The full answer. Hashes the file when the record allows any channel. */
+  const withFile = entry => {
+    const candidates = paths.get(entry.sha256) || []
+    const cleared = onRecord(entry)
+    if (!cleared.channels.length) return { ...cleared, file: candidates[0] || null }
+    const file = candidates.find(candidate => { try { return hashFile(candidate) === entry.sha256 } catch { return false } })
+    return file ? { ...cleared, file } : { ...no('file is missing or was changed since consent'), file: candidates[0] || null }
+  }
+  return { onRecord, withFile }
 }
 
 /** Files that may be used on one channel, and the rest with the reason. */
@@ -439,7 +456,8 @@ export function usableFootage(db, channelName) {
   const judge = footageJudge(db)
   const usable = [], blocked = []
   for (const entry of loadFootage(db).values()) {
-    const { file, ...cleared } = judge(entry)
+    const onRecord = judge.onRecord(entry)
+    const { file, ...cleared } = onRecord.channels.includes(channel) ? judge.withFile(entry) : onRecord
     if (cleared.channels.includes(channel)) usable.push(present(entry, file, cleared))
     else blocked.push({ sha256: entry.sha256, file: entry.record.file ?? null, reason: cleared.reason || `no consent for ${channel}` })
   }

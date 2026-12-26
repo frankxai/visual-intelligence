@@ -4361,7 +4361,7 @@ export function exportNftMetadataReport(dbOrRoot, options = {}) {
       maxResults: options.limit || 200,
     })
     const items = assets.map((asset, index) => {
-      const publishGate = assetPublishGate(asset, { intendedUse: 'NFT metadata and mint readiness' })
+      const publishGate = assetPublishGate(asset, { intendedUse: 'NFT metadata and mint readiness', channel: 'nft' })
       return {
         name: asset.title || `Asset ${index + 1}`,
         description: `VIS-curated asset ${asset.asset_id}`,
