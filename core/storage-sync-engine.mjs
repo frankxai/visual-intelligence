@@ -2,6 +2,7 @@ import fs from 'fs'
 import path from 'path'
 import crypto from 'crypto'
 import { searchAssets } from './vis-core.mjs'
+import { attachFootageChannels, footageBlocker } from './vis-footage-consent.mjs'
 import { planVercelBlobUpload, executeVercelBlobUpload } from './adapters/vercel-blob-adapter.mjs'
 import { planCloudflareR2Upload } from './adapters/cloudflare-r2-adapter.mjs'
 import { planIpfsNftBundle } from './adapters/ipfs-nft-adapter.mjs'
@@ -12,7 +13,7 @@ import { routeAssetDestination, routeAndPlanBatch } from './adapters/upload-rout
 export const PUBLISHABLE_RIGHTS = ['owned', 'generated-owned', 'licensed']
 
 export function isPublishable(asset = {}) {
-  return PUBLISHABLE_RIGHTS.includes(asset.rights_status) && asset.approval_status === 'approved'
+  return PUBLISHABLE_RIGHTS.includes(asset.rights_status) && asset.approval_status === 'approved' && !footageBlocker(asset, 'website')
 }
 
 export function queryAssetsForStorage(db, options = {}) {
@@ -80,7 +81,9 @@ export function queryAssetsForStorage(db, options = {}) {
     params.push(Number(options.limit))
   }
 
-  const rows = db.prepare(query).all(...params)
+  // Uploads serve the website, so client footage needs consent for that channel.
+  const rows = attachFootageChannels(db, db.prepare(query).all(...params))
+    .filter(row => options.includeUnreviewed === true || !footageBlocker(row, 'website'))
   return rows.map(row => {
     let tags = []
     try { tags = JSON.parse(row.tags_json || '[]') } catch (_) {}
@@ -102,6 +105,7 @@ export function queryAssetsForStorage(db, options = {}) {
       tags: Array.from(new Set([...tags, ...customTags])),
       rights_status: row.rights_status,
       approval_status: row.approval_status,
+      ...(row.footage_channels ? { footage_channels: row.footage_channels } : {}),
       byte_size: row.byte_size,
       sizeKB: row.byte_size ? Math.round(row.byte_size / 1024) : 0,
       width: row.width,
@@ -185,7 +189,8 @@ export async function executeStorageUpload(db, plan, options = {}) {
   const manifest = plan.plan || plan
   const refused = []
   const items = (manifest.items || []).filter(item => {
-    const row = db.prepare('SELECT rights_status, approval_status FROM asset WHERE asset_id = ?').get(item.asset_id)
+    const row = db.prepare('SELECT source_hash, rights_status, approval_status FROM asset WHERE asset_id = ?').get(item.asset_id)
+    if (row) attachFootageChannels(db, [row])
     if (row && isPublishable(row)) return true
     refused.push({ asset_id: item.asset_id, rights_status: row?.rights_status || 'missing', approval_status: row?.approval_status || 'missing' })
     return false

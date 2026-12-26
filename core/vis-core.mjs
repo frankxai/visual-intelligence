@@ -3,6 +3,7 @@ import path from 'path'
 import crypto from 'crypto'
 import { pathToFileURL } from 'url'
 import { DatabaseSync } from 'node:sqlite'
+import { attachFootageChannels, createFootageSchema, footageBlocker } from './vis-footage-consent.mjs'
 
 export const VIS_VERSION = '0.2.0'
 
@@ -199,6 +200,7 @@ export function openVisDatabaseFile(indexPath) {
 }
 
 export function createSchema(db) {
+  createFootageSchema(db)
   db.exec(`
 CREATE TABLE IF NOT EXISTS metadata (
   key TEXT PRIMARY KEY,
@@ -1470,7 +1472,7 @@ WHERE l.location_id IS NOT NULL OR NOT EXISTS (SELECT 1 FROM asset_location lx W
 GROUP BY a.asset_id
 ORDER BY a.last_seen_at DESC, a.primary_path ASC
 LIMIT ?`
-  return db.prepare(sql).all(limit).map(normalizeAssetRow)
+  return attachFootageChannels(db, db.prepare(sql).all(limit).map(normalizeAssetRow))
 }
 
 export function searchAssets(dbOrRoot, options = {}) {
@@ -1511,6 +1513,7 @@ export function getAsset(dbOrRoot, assetRef, options = {}) {
     if (!assetId) return null
     const asset = normalizeAssetRow(db.prepare('SELECT * FROM asset WHERE asset_id = ?').get(assetId))
     if (!asset) return null
+    attachFootageChannels(db, [asset])
     if (options.compact) return asset
     return {
       ...asset,
@@ -2027,6 +2030,11 @@ export function assetPublishGate(asset = {}, options = {}) {
 
   if (approvalStatus === 'rejected') blockers.push('approval status is rejected')
   else if (approvalStatus !== 'approved') blockers.push(`approval status must be approved before public use: ${approvalStatus}`)
+
+  // Client footage also needs consent for the channel it leaves on. Cloudinary serves the website.
+  const channel = options.channel || (/website|cloudinary/.test(use) ? 'website' : null)
+  const consentBlocker = footageBlocker(asset, channel)
+  if (consentBlocker) blockers.push(consentBlocker)
 
   if (use.includes('website') && mediaType === 'image') {
     if (byteSize > 4 * 1024 * 1024) warnings.push('large master file; create an optimized derivative before website use')
@@ -3827,7 +3835,7 @@ export function recordPublication(dbOrRoot, args = {}) {
     const assetId = resolveAssetId(db, args.assetId || args.asset_id || args.asset || args.path || args.uri)
     if (!assetId) throw new Error('Asset not found for publication record')
     const asset = getAsset(db, assetId, { compact: true })
-    const publishGate = assetPublishGate(asset, { intendedUse: `${args.platform || 'unknown'} publication record` })
+    const publishGate = assetPublishGate(asset, { intendedUse: `${args.platform || 'unknown'} publication record`, channel: args.platform || 'unknown' })
     if (args.status === 'published' && db.prepare("SELECT 1 FROM sqlite_master WHERE name='review_workspace' AND type='table'").get()) {
       return {dryRun:true,refused:true,note:'A bound review workspace requires a signed provider receipt.'}
     }
