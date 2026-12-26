@@ -8,7 +8,7 @@ import { planVercelBlobUpload, executeVercelBlobUpload } from './adapters/vercel
 import { planCloudflareR2Upload } from './adapters/cloudflare-r2-adapter.mjs'
 import { planIpfsNftBundle } from './adapters/ipfs-nft-adapter.mjs'
 import { buildArtifactsCurationPacket, buildArtifactsGitPushPlan } from './adapters/cloudflare-artifacts-adapter.mjs'
-import { routeAssetDestination, routeAndPlanBatch } from './adapters/upload-router.mjs'
+import { clearedDestinations, routeAssetDestination, routeAndPlanBatch } from './adapters/upload-router.mjs'
 
 // Only these rights may leave the machine, and only with approval_status = approved.
 export const PUBLISHABLE_RIGHTS = ['owned', 'generated-owned', 'licensed']
@@ -83,9 +83,8 @@ export function queryAssetsForStorage(db, options = {}) {
   // The limit comes last, so blocked footage does not use up the places of other assets.
   const limit = Number(options.limit) > 0 ? Number(options.limit) : Infinity
   const rows = attachFootageChannels(db, db.prepare(query).all(...params))
-    .filter(row => options.includeUnreviewed === true || !footageBlocker(row, channel))
-    .slice(0, limit)
-  return rows.map(row => {
+    .filter(row => options.includeUnreviewed === true || options.target === 'auto' || !footageBlocker(row, channel))
+  const assets = rows.map(row => {
     let tags = []
     try { tags = JSON.parse(row.tags_json || '[]') } catch (_) {}
     let customTags = []
@@ -116,11 +115,16 @@ export function queryAssetsForStorage(db, options = {}) {
       color_palette: metadata.palette || null,
     }
   })
+  // Automatic routing decides the destination per asset, so consent is checked per destination.
+  const kept = options.target === 'auto' && options.includeUnreviewed !== true
+    ? assets.filter(asset => !asset.footage_channels || clearedDestinations(asset).length)
+    : assets
+  return kept.slice(0, limit)
 }
 
 export function planStorageUpload(db, options = {}) {
-  const assets = queryAssetsForStorage(db, options)
   const target = options.target || 'auto'
+  const assets = queryAssetsForStorage(db, { ...options, target })
 
   if (target === 'vercel-blob') {
     return {
@@ -197,7 +201,9 @@ export async function executeStorageUpload(db, plan, options = {}) {
     let reason = null
     if (row && isPublishable(row)) {
       // A missing file fails later, in the adapter, with its own message.
-      if (fs.existsSync(item.source_path)) reason = footageFileBlocker(footage, row, hashFile(item.source_path), 'website')
+      if (fs.existsSync(item.source_path)) {
+        try { reason = footageFileBlocker(footage, row, hashFile(item.source_path), 'website') } catch (error) { reason = `the file could not be read: ${error.message}` }
+      }
       if (!reason) return true
     }
     refused.push({ ...(reason ? { reason } : {}), asset_id: item.asset_id, rights_status: row?.rights_status || 'missing', approval_status: row?.approval_status || 'missing' })

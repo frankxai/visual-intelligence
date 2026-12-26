@@ -293,3 +293,32 @@ test('upload plans fill the limit with allowed assets, and presets carry their c
   assert.equal(allowed('nft'), false)
   assert.equal(allowed('website', 'tiktok clip'), false)
 })
+
+test('automatic routing checks consent per destination, and one unreadable file does not stop a batch', async t => {
+  const { db, folder, shas: [sha], load } = project(t, ['client.jpg', 'own.jpg'])
+  approve(db); load([record(sha)])
+  db.prepare("UPDATE asset SET tags_json = ? WHERE source_hash = ?").run(JSON.stringify(['arcanea', 'nft-mint-ready']), sha)
+  const plan = () => { const { plans } = planStorageUpload(db).plan; return Object.keys(plans).filter(key => JSON.stringify(plans[key] ?? '').includes('client')) }
+  assert.deepEqual(plan(), [])
+  grant(db, sha, ['nft'])
+  assert.deepEqual(plan(), ['ipfs_nft'])
+  grant(db, sha, ['website'])
+  assert.deepEqual(plan(), ['cloudflare_r2'])
+  grant(db, sha, ['nft', 'website'])
+  assert.deepEqual(plan(), ['cloudflare_r2', 'ipfs_nft'])
+
+  const own = db.prepare('SELECT asset_id FROM asset WHERE source_hash != ?').get(sha).asset_id
+  const realFetch = globalThis.fetch, realGate = process.env.VIS_ENABLE_PUBLISH
+  globalThis.fetch = async () => ({ ok: true, json: async () => ({ url: 'https://example.invalid/x' }) })
+  process.env.VIS_ENABLE_PUBLISH = '1'
+  try {
+    // A folder exists but cannot be read as a file, on every system and for every user.
+    const items = [folder, path.join(folder, 'own.jpg')].map((source_path, i) => ({ asset_id: own, source_path, pathname: `${i}.jpg` }))
+    const result = await executeStorageUpload(db, { target: 'vercel-blob', plan: { items } }, { token: 'test' })
+    assert.match(result.refused[0].reason, /could not be read/)
+    assert.equal(result.uploaded_count, 1)
+  } finally {
+    globalThis.fetch = realFetch
+    if (realGate === undefined) delete process.env.VIS_ENABLE_PUBLISH; else process.env.VIS_ENABLE_PUBLISH = realGate
+  }
+})

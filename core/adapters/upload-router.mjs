@@ -122,8 +122,16 @@ export function detectAssetBrand(asset) {
   return 'unassigned'
 }
 
+/** Destinations client footage has consent for: IPFS needs nft, the others serve the website. */
+export function clearedDestinations(asset) {
+  return routeAssetDestination(asset).destinations.filter(name => !footageBlocker(asset, name === 'ipfs-nft' ? 'nft' : 'website'))
+}
+
 export function routeAndPlanBatch(assets, options = {}) {
-  const routed = assets.map(a => ({ asset: a, route: routeAssetDestination(a) }))
+  const routed = assets.map(a => {
+    const route = routeAssetDestination(a)
+    return { asset: a, route: options.includeUnreviewed === true ? route : { ...route, destinations: clearedDestinations(a) } }
+  })
 
   const vercelAssets = routed.filter(r => r.route.destinations.includes('vercel-blob')).map(r => r.asset)
   const r2Assets = routed.filter(r => r.route.destinations.includes('cloudflare-r2')).map(r => r.asset)
