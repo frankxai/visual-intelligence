@@ -1,5 +1,6 @@
 // Character resolver: name or alias -> immutable identity ID + evidence, from an authorised harvest manifest.
 // Read-only. Never sets rights or approval, never writes R2, never fuzzy-merges aliases.
+import { isHost, isV5, isRetired } from './mini-frank.mjs'
 import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { SHA256_RE, cacheDir, cacheHas, cacheKey } from './character-cache.mjs'
@@ -140,6 +141,11 @@ export async function resolveCharacter(request, { manifestPath, cache } = {}) {
     }
     editions.push(edition)
 
+    const founder = [entry.name, id, key, ...entry.aliases].some(v => isHost(normalize(v)))
+    if (isRetired(sha) || (founder && !isV5(sha))) {
+      rejected.push({ ...edition, class: 'not_current_identity', use_as_positive_reference: false })
+      continue
+    }
     if (lineageRejected) { rejected.push({ ...edition, class: 'rejected_lineage', use_as_positive_reference: false }); continue }
     if (status === 'not accessible') { missing.push({ type: 'not_accessible', edition: label, locators }); continue }
     if (!sha) { missing.push({ type: 'missing_sha256', edition: label }); continue }

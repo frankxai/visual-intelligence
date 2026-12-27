@@ -12,7 +12,7 @@
   },
   "rules": [
     "State and rights fail closed: nothing goes public until state is approved-identity or canon-locked and rights is owned or founder-own-likeness. Pending, unknown and vendor-owned rights never clear.",
-    "An approval binds one asset sha256, not a name.",
+    "An approval binds one asset digest. For a private pin, approved_sha256_commitment is SHA-256 of the lowercase ASCII SHA-256 hex of the original. Never use a commitment as an asset digest.",
     "Vendor guests and third-party reference catalogues never enter brand canon.",
     "Private Drive file ids, chat URLs and workstation paths stay out of this public file; sources use surface:label locators that the private source map resolves."
   ],
@@ -194,15 +194,15 @@
         "frankx.ai"
       ],
       "sources": [
-        "drive:mini-frank-canonical-likeness",
-        "figma:product-kit/78:98"
+        "vis:AST-MF-V5-SHEET"
       ],
       "formats_present": [
         "likeness-sheet",
         "core-cast-sheet"
       ],
       "notes": "The only real-person likeness in the estate. Never merge with the Queen or the crew. Turnaround, expression sheet and silhouette test are still missing from its package.",
-      "approved_sha256": "9a7553c440c7bf5c7a1a88a039aa42112dddf295cb29a3a0d82afdda321d5b7f"
+      "identity_revision": "V5",
+      "approved_sha256_commitment": "ffbc71301d7a0aebcd6c0c07eac40d8c0fd07b0adea1345076d2e338094e91a3"
     },
     {
       "id": "starlight.house.nilo",

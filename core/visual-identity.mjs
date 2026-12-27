@@ -1,4 +1,5 @@
 // Use the installed estate resolver. Agent arguments cannot change an authority root.
+import { currentContext } from './mini-frank.mjs'
 import { join, isAbsolute } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
@@ -14,7 +15,11 @@ export async function resolveVisualIdentity(request) {
   if (!root || !isAbsolute(root)) return { status: 'unresolved', reason: 'estate_resolver_unavailable', publish_authorized: false }
   try {
     const { resolveIdentity } = await import(pathToFileURL(join(root, 'brand/scripts/identity.mjs')).href)
-    return resolveIdentity(request)
+    const result = await resolveIdentity(request)
+    if (result.status === 'resolved' && !currentContext(request, result)) {
+      return { status: 'unresolved', reason: 'current_cast_context_required', publish_authorized: false }
+    }
+    return result
   } catch {
     return { status: 'unresolved', reason: 'estate_resolver_unavailable', publish_authorized: false }
   }
