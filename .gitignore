@@ -35,3 +35,6 @@ data/phase0/
 .wrangler/
 playwright-report/
 test-results/
+
+# Reference consent sidecars name real people; this repository is public
+data/consent/

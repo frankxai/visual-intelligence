@@ -1,0 +1,14 @@
+{
+  "schema": "vis.reference-consent.v1",
+  "consent_id": "replace-me",
+  "asset_sha256": ["replace with the sha256 of each exact file"],
+  "depicts_person": true,
+  "subject_confirmed_by": "",
+  "subject_is_minor": null,
+  "scopes": ["provider_reference"],
+  "providers": ["higgsfield"],
+  "granted_by": "",
+  "granted_at": "",
+  "expires_at": "",
+  "revoked_at": null
+}

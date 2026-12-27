@@ -1,0 +1,41 @@
+{
+ "oracle": "botocore 1.44.19",
+ "now": "2026-12-07T02:00:00+00:00",
+ "accountId": "acct123",
+ "accessKeyId": "AKIDFIXTUREONLY00000",
+ "secretAccessKey": "fixture-secret-not-a-credential-0000",
+ "cases": [
+  {
+   "method": "GET",
+   "bucket": "starlight-media-private",
+   "key": "renditions/ab/abababababababababababababababababababababababababababababababab.preview.webp",
+   "expires": 300,
+   "contentType": null,
+   "url": "https://acct123.r2.cloudflarestorage.com/starlight-media-private/renditions/ab/abababababababababababababababababababababababababababababababab.preview.webp?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIDFIXTUREONLY00000%2F20261207%2Fauto%2Fs3%2Faws4_request&X-Amz-Date=20261207T020000Z&X-Amz-Expires=300&X-Amz-SignedHeaders=host&X-Amz-Signature=a6ce2392543cd264e02bdb25efa107e5f4b7dbae30c97761ca6902a017603967"
+  },
+  {
+   "method": "HEAD",
+   "bucket": "starlight-media-private",
+   "key": "masters/ab/abababababababababababababababababababababababababababababababab",
+   "expires": 60,
+   "contentType": null,
+   "url": "https://acct123.r2.cloudflarestorage.com/starlight-media-private/masters/ab/abababababababababababababababababababababababababababababababab?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIDFIXTUREONLY00000%2F20261207%2Fauto%2Fs3%2Faws4_request&X-Amz-Date=20261207T020000Z&X-Amz-Expires=60&X-Amz-SignedHeaders=host&X-Amz-Signature=108097c3ec9f6ddbaa963f88e6304062a7b8131efe776ce17bad7849d07bf99b"
+  },
+  {
+   "method": "PUT",
+   "bucket": "starlight-media-private",
+   "key": "test/synthetic/hello.png",
+   "expires": 120,
+   "contentType": "image/png",
+   "url": "https://acct123.r2.cloudflarestorage.com/starlight-media-private/test/synthetic/hello.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIDFIXTUREONLY00000%2F20261207%2Fauto%2Fs3%2Faws4_request&X-Amz-Date=20261207T020000Z&X-Amz-Expires=120&X-Amz-SignedHeaders=content-type%3Bhost&X-Amz-Signature=8e073a86c1066b30e935005f71633826e36a3291e822d8f31036caf97f2dc6bd"
+  },
+  {
+   "method": "GET",
+   "bucket": "starlight-media-private",
+   "key": "derived/ab/abababababababababababababababababababababababababababababababab.0123456789abcdef.webp",
+   "expires": 3600,
+   "contentType": null,
+   "url": "https://acct123.r2.cloudflarestorage.com/starlight-media-private/derived/ab/abababababababababababababababababababababababababababababababab.0123456789abcdef.webp?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIDFIXTUREONLY00000%2F20261207%2Fauto%2Fs3%2Faws4_request&X-Amz-Date=20261207T020000Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=06c325f2bbf873de12893eb763666f6a4453bfae9f6366e2cc7e507581305f07"
+  }
+ ]
+}
