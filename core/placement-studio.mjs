@@ -10,7 +10,7 @@
  * publish-gate blockers, and Cloudflare Artifacts / Derivative Plan handoffs.
  */
 
-import { assetPublishGate, getAsset } from './vis-core.mjs'
+import { assetPublishGate, derivativePresetChannel, getAsset } from './vis-core.mjs'
 
 export const PLACEMENT_FRAMES = Object.freeze([
   {
@@ -287,7 +287,7 @@ function scoreAspectAndResolution(frame, dims, mimeType = '') {
 
 export function evaluateCandidateInFrame(db, asset, frame) {
   const dims = readCandidateDimensions(db, asset)
-  const gate = assetPublishGate(asset, { intendedUse: `${frame.brand} ${frame.derivativePresetId}` })
+  const gate = assetPublishGate(asset, { intendedUse: `${frame.brand} ${frame.derivativePresetId}`, channel: derivativePresetChannel(frame.derivativePresetId) })
   const version = asset.versions?.[0] || {}
   const fit = scoreAspectAndResolution(frame, dims, version.mime_type || asset.media_type)
 
